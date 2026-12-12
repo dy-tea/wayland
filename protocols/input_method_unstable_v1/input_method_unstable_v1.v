@@ -358,12 +358,12 @@ pub fn zwp_input_method_context_v1_proxy(conn &wayland.Connection, id u32) ZwpIn
 
 // ZwpInputMethodContextV1Listener receives the events of a zwp_input_method_context_v1 object.
 pub interface ZwpInputMethodContextV1Listener {
+mut:
 	// The plain surrounding text around the input position. Cursor is the
 	// position in bytes within the surrounding text relative to the beginning of
 	// the text. Anchor is the position in bytes of the selection anchor within
 	// the surrounding text relative to the beginning of the text. If there is no
 	// selected text then anchor is the same as cursor.
-mut:
 	surrounding_text(proxy ZwpInputMethodContextV1, text string, cursor u32, anchor u32)
 	reset(proxy ZwpInputMethodContextV1)
 	content_type(proxy ZwpInputMethodContextV1, hint u32, purpose u32)
@@ -614,9 +614,9 @@ pub fn zwp_input_method_v1_proxy(conn &wayland.Connection, id u32) ZwpInputMetho
 
 // ZwpInputMethodV1Listener receives the events of a zwp_input_method_v1 object.
 pub interface ZwpInputMethodV1Listener {
+mut:
 	// A text input was activated. Creates an input method context object which
 	// allows communication with the text input.
-mut:
 	activate(proxy ZwpInputMethodV1, id ZwpInputMethodContextV1)
 	// The text input corresponding to the context argument was deactivated. The
 	// input method context should be destroyed after deactivation is handled.

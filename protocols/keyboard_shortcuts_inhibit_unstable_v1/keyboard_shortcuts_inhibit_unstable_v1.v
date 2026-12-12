@@ -182,6 +182,7 @@ pub fn zwp_keyboard_shortcuts_inhibitor_v1_proxy(conn &wayland.Connection, id u3
 
 // ZwpKeyboardShortcutsInhibitorV1Listener receives the events of a zwp_keyboard_shortcuts_inhibitor_v1 object.
 pub interface ZwpKeyboardShortcutsInhibitorV1Listener {
+mut:
 	// This event indicates that the shortcut inhibitor is active. The compositor
 	// sends this event every time compositor shortcuts are inhibited on behalf
 	// of the surface. When active, the client may receive input events normally
@@ -190,7 +191,6 @@ pub interface ZwpKeyboardShortcutsInhibitorV1Listener {
 	// becomes active or when the user instructs the compositor to re-enable and
 	// existing shortcuts inhibitor using any mechanism offered by the
 	// compositor.
-mut:
 	active(proxy ZwpKeyboardShortcutsInhibitorV1)
 	// This event indicates that the shortcuts inhibitor is inactive, normal
 	// shortcuts processing is restored by the compositor.

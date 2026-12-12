@@ -229,12 +229,12 @@ pub fn zwp_primary_selection_device_v1_proxy(conn &wayland.Connection, id u32) Z
 
 // ZwpPrimarySelectionDeviceV1Listener receives the events of a zwp_primary_selection_device_v1 object.
 pub interface ZwpPrimarySelectionDeviceV1Listener {
+mut:
 	// Introduces a new wp_primary_selection_offer object that may be used to
 	// receive the current primary selection. Immediately following this event,
 	// the new wp_primary_selection_offer object will send
 	// wp_primary_selection_offer.offer events to describe the offered mime
 	// types.
-mut:
 	data_offer(proxy ZwpPrimarySelectionDeviceV1, offer ZwpPrimarySelectionOfferV1)
 	// The wp_primary_selection_device.selection event is sent to notify the
 	// client of a new primary selection. This event is sent after the
@@ -375,10 +375,10 @@ pub fn zwp_primary_selection_offer_v1_proxy(conn &wayland.Connection, id u32) Zw
 
 // ZwpPrimarySelectionOfferV1Listener receives the events of a zwp_primary_selection_offer_v1 object.
 pub interface ZwpPrimarySelectionOfferV1Listener {
+mut:
 	// Sent immediately after creating announcing the wp_primary_selection_offer
 	// through wp_primary_selection_device.data_offer. One event is sent per
 	// offered mime type.
-mut:
 	offer(proxy ZwpPrimarySelectionOfferV1, mime_type string)
 }
 
@@ -500,9 +500,9 @@ pub fn zwp_primary_selection_source_v1_proxy(conn &wayland.Connection, id u32) Z
 
 // ZwpPrimarySelectionSourceV1Listener receives the events of a zwp_primary_selection_source_v1 object.
 pub interface ZwpPrimarySelectionSourceV1Listener {
+mut:
 	// Request for the current primary selection contents from the client. Send
 	// the specified mime type over the passed file descriptor, then close it.
-mut:
 	send(proxy ZwpPrimarySelectionSourceV1, mime_type string, fd int)
 	// This primary selection source is no longer valid. The client should clean
 	// up and destroy this primary selection source.

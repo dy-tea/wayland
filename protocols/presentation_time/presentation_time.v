@@ -96,6 +96,7 @@ pub fn wp_presentation_proxy(conn &wayland.Connection, id u32) WpPresentation {
 
 // WpPresentationListener receives the events of a wp_presentation object.
 pub interface WpPresentationListener {
+mut:
 	// This event tells the client in which clock domain the compositor
 	// interprets the timestamps used by the presentation extension. This clock
 	// is called the presentation clock. The compositor sends this event when the
@@ -115,7 +116,6 @@ pub interface WpPresentationListener {
 	// The absolute value of the clock is irrelevant. Precision of one
 	// millisecond or better is recommended. Clients must be able to query the
 	// current clock value directly, not by asking the compositor.
-mut:
 	clock_id(proxy WpPresentation, clk_id u32)
 }
 
@@ -275,13 +275,13 @@ pub fn wp_presentation_feedback_proxy(conn &wayland.Connection, id u32) WpPresen
 
 // WpPresentationFeedbackListener receives the events of a wp_presentation_feedback object.
 pub interface WpPresentationFeedbackListener {
+mut:
 	// As presentation can be synchronized to only one output at a time, this
 	// event tells which output it was. This event is only sent prior to the
 	// presented event. As clients may bind to the same global wl_output multiple
 	// times, this event is sent for each bound instance that matches the
 	// synchronized output. If a client has not bound to the right wl_output
 	// global at all, this event is not sent.
-mut:
 	sync_output(proxy WpPresentationFeedback, output wl.WlOutput)
 	// The associated content update was displayed to the user at the indicated
 	// time (tv_sec_hi/lo, tv_nsec). For the interpretation of the timestamp, see

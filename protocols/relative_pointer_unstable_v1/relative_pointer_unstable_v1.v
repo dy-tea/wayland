@@ -184,6 +184,7 @@ pub fn zwp_relative_pointer_v1_proxy(conn &wayland.Connection, id u32) ZwpRelati
 
 // ZwpRelativePointerV1Listener receives the events of a zwp_relative_pointer_v1 object.
 pub interface ZwpRelativePointerV1Listener {
+mut:
 	// Relative x/y pointer motion from the pointer of the seat associated with
 	// this object. A relative motion is in the same dimension as regular
 	// wl_pointer motion events, except they do not represent an absolute
@@ -206,7 +207,6 @@ pub interface ZwpRelativePointerV1Listener {
 	// motion is not guaranteed. If the client needs button events or focus
 	// state, it can receive them from a wl_pointer object of the same seat that
 	// the wp_relative_pointer object is associated with.
-mut:
 	relative_motion(proxy ZwpRelativePointerV1, utime_hi u32, utime_lo u32, dx f64, dy f64, dx_unaccel f64, dy_unaccel f64)
 }
 

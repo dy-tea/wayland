@@ -319,8 +319,8 @@ pub fn zwp_locked_pointer_v1_proxy(conn &wayland.Connection, id u32) ZwpLockedPo
 
 // ZwpLockedPointerV1Listener receives the events of a zwp_locked_pointer_v1 object.
 pub interface ZwpLockedPointerV1Listener {
-	// Notification that the pointer lock of the seat's pointer is activated.
 mut:
+	// Notification that the pointer lock of the seat's pointer is activated.
 	locked(proxy ZwpLockedPointerV1)
 	// Notification that the pointer lock of the seat's pointer is no longer
 	// active. If this is a oneshot pointer lock (see
@@ -463,9 +463,9 @@ pub fn zwp_confined_pointer_v1_proxy(conn &wayland.Connection, id u32) ZwpConfin
 
 // ZwpConfinedPointerV1Listener receives the events of a zwp_confined_pointer_v1 object.
 pub interface ZwpConfinedPointerV1Listener {
+mut:
 	// Notification that the pointer confinement of the seat's pointer is
 	// activated.
-mut:
 	confined(proxy ZwpConfinedPointerV1)
 	// Notification that the pointer confinement of the seat's pointer is no
 	// longer active. If this is a oneshot pointer confinement (see

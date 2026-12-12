@@ -309,6 +309,7 @@ pub fn zwp_linux_buffer_release_v1_proxy(conn &wayland.Connection, id u32) ZwpLi
 
 // ZwpLinuxBufferReleaseV1Listener receives the events of a zwp_linux_buffer_release_v1 object.
 pub interface ZwpLinuxBufferReleaseV1Listener {
+mut:
 	// Sent when the compositor has finalised its usage of the associated buffer
 	// for the relevant commit, providing a dma_fence which will be signaled when
 	// all operations by the compositor on that buffer for that commit have
@@ -317,7 +318,6 @@ pub interface ZwpLinuxBufferReleaseV1Listener {
 	// additional explicit or implicit synchronization is required to safely
 	// reuse or destroy the buffer. This event destroys the
 	// zwp_linux_buffer_release_v1 object.
-mut:
 	fenced_release(proxy ZwpLinuxBufferReleaseV1, fence int)
 	// Sent when the compositor has finalised its usage of the associated buffer
 	// for the relevant commit, and either performed no operations using it, or

@@ -239,6 +239,7 @@ pub fn zwp_input_timestamps_v1_proxy(conn &wayland.Connection, id u32) ZwpInputT
 
 // ZwpInputTimestampsV1Listener receives the events of a zwp_input_timestamps_v1 object.
 pub interface ZwpInputTimestampsV1Listener {
+mut:
 	// The timestamp event is associated with the first subsequent input event
 	// carrying a timestamp which belongs to the set of input events this object
 	// is subscribed to. The timestamp provided by this event is a
@@ -250,7 +251,6 @@ pub interface ZwpInputTimestampsV1Listener {
 	// value combined from tv_sec_hi and tv_sec_lo, and the additional fractional
 	// part in tv_nsec as nanoseconds. Hence, for valid timestamps tv_nsec must
 	// be in [0, 999999999].
-mut:
 	timestamp(proxy ZwpInputTimestampsV1, tv_sec_hi u32, tv_sec_lo u32, tv_nsec u32)
 }
 

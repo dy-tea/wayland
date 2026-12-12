@@ -161,10 +161,10 @@ pub fn wp_fractional_scale_v1_proxy(conn &wayland.Connection, id u32) WpFraction
 
 // WpFractionalScaleV1Listener receives the events of a wp_fractional_scale_v1 object.
 pub interface WpFractionalScaleV1Listener {
+mut:
 	// Notification of a new preferred scale for this surface that the compositor
 	// suggests that the client should use. The sent scale is the numerator of a
 	// fraction with a denominator of 120.
-mut:
 	preferred_scale(proxy WpFractionalScaleV1, scale u32)
 }
 

@@ -208,10 +208,10 @@ pub fn ext_idle_notification_v1_proxy(conn &wayland.Connection, id u32) ExtIdleN
 
 // ExtIdleNotificationV1Listener receives the events of a ext_idle_notification_v1 object.
 pub interface ExtIdleNotificationV1Listener {
+mut:
 	// This event is sent when the notification object becomes idle. It's a
 	// compositor protocol error to send this event twice without a resumed event
 	// in-between.
-mut:
 	idled(proxy ExtIdleNotificationV1)
 	// This event is sent when the notification object stops being idle. It's a
 	// compositor protocol error to send this event twice without an idled event

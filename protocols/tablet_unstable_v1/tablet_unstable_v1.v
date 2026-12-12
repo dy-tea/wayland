@@ -224,11 +224,11 @@ pub fn zwp_tablet_seat_v1_proxy(conn &wayland.Connection, id u32) ZwpTabletSeatV
 
 // ZwpTabletSeatV1Listener receives the events of a zwp_tablet_seat_v1 object.
 pub interface ZwpTabletSeatV1Listener {
+mut:
 	// This event is sent whenever a new tablet becomes available on this seat.
 	// This event only provides the object id of the tablet, any static
 	// information about the tablet (device name, vid/pid, etc.) is sent through
 	// the wp_tablet interface.
-mut:
 	tablet_added(proxy ZwpTabletSeatV1, id ZwpTabletV1)
 	// This event is sent whenever a tool that has not previously been used with
 	// a tablet comes into use. This event only provides the object id of the
@@ -571,10 +571,10 @@ pub fn zwp_tablet_tool_v1_proxy(conn &wayland.Connection, id u32) ZwpTabletToolV
 
 // ZwpTabletToolV1Listener receives the events of a zwp_tablet_tool_v1 object.
 pub interface ZwpTabletToolV1Listener {
+mut:
 	// The tool type is the high-level type of the tool and usually decides the
 	// interaction expected from this tool. This event is sent in the initial
 	// burst of events before the wp_tablet_tool.done event.
-mut:
 	type_(proxy ZwpTabletToolV1, tool_type u32)
 	// If the physical tool can be identified by a unique 64-bit serial number,
 	// this event notifies the client of this serial number. If multiple tablets
@@ -1027,9 +1027,9 @@ pub fn zwp_tablet_v1_proxy(conn &wayland.Connection, id u32) ZwpTabletV1 {
 
 // ZwpTabletV1Listener receives the events of a zwp_tablet_v1 object.
 pub interface ZwpTabletV1Listener {
+mut:
 	// This event is sent in the initial burst of events before the
 	// wp_tablet.done event.
-mut:
 	name(proxy ZwpTabletV1, name string)
 	// This event is sent in the initial burst of events before the
 	// wp_tablet.done event.

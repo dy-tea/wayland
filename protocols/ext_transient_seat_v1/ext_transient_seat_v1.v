@@ -153,11 +153,11 @@ pub fn ext_transient_seat_v1_proxy(conn &wayland.Connection, id u32) ExtTransien
 
 // ExtTransientSeatV1Listener receives the events of a ext_transient_seat_v1 object.
 pub interface ExtTransientSeatV1Listener {
+mut:
 	// This event advertises the global name for the wl_seat to be used with
 	// wl_registry_bind. It is sent exactly once, immediately after the transient
 	// seat is created and the new "wl_seat" global is advertised, if and only if
 	// the creation of the transient seat was allowed.
-mut:
 	ready(proxy ExtTransientSeatV1, global_name u32)
 	// The event informs the client that the compositor denied its request to
 	// create a transient seat. It is sent exactly once, immediately after the

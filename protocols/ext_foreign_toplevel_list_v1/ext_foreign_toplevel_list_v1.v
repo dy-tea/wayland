@@ -102,6 +102,7 @@ pub fn ext_foreign_toplevel_list_v1_proxy(conn &wayland.Connection, id u32) ExtF
 
 // ExtForeignToplevelListV1Listener receives the events of a ext_foreign_toplevel_list_v1 object.
 pub interface ExtForeignToplevelListV1Listener {
+mut:
 	// This event is emitted whenever a new toplevel window is created. It is
 	// emitted for all toplevels, regardless of the app that has created them.
 	// All initial properties of the toplevel (identifier, title, app_id) will be
@@ -109,7 +110,6 @@ pub interface ExtForeignToplevelListV1Listener {
 	// ext_foreign_toplevel_handle_v1. The compositor will use the
 	// ext_foreign_toplevel_handle_v1.done event to indicate when all data has
 	// been sent.
-mut:
 	toplevel(proxy ExtForeignToplevelListV1, toplevel ExtForeignToplevelHandleV1)
 	// This event indicates that the compositor is done sending events to this
 	// object. The client should destroy the object. See
@@ -255,13 +255,13 @@ pub fn ext_foreign_toplevel_handle_v1_proxy(conn &wayland.Connection, id u32) Ex
 
 // ExtForeignToplevelHandleV1Listener receives the events of a ext_foreign_toplevel_handle_v1 object.
 pub interface ExtForeignToplevelHandleV1Listener {
+mut:
 	// The server will emit no further events on the
 	// ext_foreign_toplevel_handle_v1 after this event. Any requests received
 	// aside from the destroy request must be ignored. Upon receiving this event,
 	// the client should destroy the handle. Other protocols which extend the
 	// ext_foreign_toplevel_handle_v1 interface must also ignore requests other
 	// than destructors.
-mut:
 	closed(proxy ExtForeignToplevelHandleV1)
 	// This event is sent after all changes in the toplevel state have been sent.
 	// This allows changes to the ext_foreign_toplevel_handle_v1 properties to be

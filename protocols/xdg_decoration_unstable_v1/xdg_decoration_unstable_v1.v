@@ -188,12 +188,12 @@ pub fn zxdg_toplevel_decoration_v1_proxy(conn &wayland.Connection, id u32) ZxdgT
 
 // ZxdgToplevelDecorationV1Listener receives the events of a zxdg_toplevel_decoration_v1 object.
 pub interface ZxdgToplevelDecorationV1Listener {
+mut:
 	// The configure event configures the effective decoration mode. The
 	// configured state should not be applied immediately. Clients must send an
 	// ack_configure in response to this event. See xdg_surface.configure and
 	// xdg_surface.ack_configure for details. A configure event can be sent at
 	// any time. The specified mode must be obeyed by the client.
-mut:
 	configure(proxy ZxdgToplevelDecorationV1, mode u32)
 }
 

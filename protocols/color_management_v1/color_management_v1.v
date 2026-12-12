@@ -258,11 +258,11 @@ pub fn wp_color_manager_v1_proxy(conn &wayland.Connection, id u32) WpColorManage
 
 // WpColorManagerV1Listener receives the events of a wp_color_manager_v1 object.
 pub interface WpColorManagerV1Listener {
+mut:
 	// When this object is created, it shall immediately send this event once for
 	// each rendering intent the compositor supports. A compositor must not
 	// advertise intents that are deprecated in the bound version of the
 	// interface.
-mut:
 	supported_intent(proxy WpColorManagerV1, render_intent u32)
 	// When this object is created, it shall immediately send this event once for
 	// each compositor supported feature listed in the enumeration. A compositor
@@ -660,12 +660,12 @@ pub fn wp_color_management_output_v1_proxy(conn &wayland.Connection, id u32) WpC
 
 // WpColorManagementOutputV1Listener receives the events of a wp_color_management_output_v1 object.
 pub interface WpColorManagementOutputV1Listener {
+mut:
 	// This event is sent whenever the image description of the output changed,
 	// followed by one wl_output.done event common to output events across all
 	// extensions. If the client wants to use the updated image description, it
 	// needs to do get_image_description again, because image description objects
 	// are immutable.
-mut:
 	image_description_changed(proxy WpColorManagementOutputV1)
 }
 
@@ -943,9 +943,9 @@ pub fn wp_color_management_surface_feedback_v1_proxy(conn &wayland.Connection, i
 
 // WpColorManagementSurfaceFeedbackV1Listener receives the events of a wp_color_management_surface_feedback_v1 object.
 pub interface WpColorManagementSurfaceFeedbackV1Listener {
+mut:
 	// Starting from interface version 2, 'preferred_changed2' is sent instead of
 	// this event. See the 'preferred_changed2' event for the definition.
-mut:
 	preferred_changed(proxy WpColorManagementSurfaceFeedbackV1, identity u32)
 	// The preferred image description is the one which likely has the most
 	// performance and/or quality benefits for the compositor if used by the
@@ -1754,6 +1754,7 @@ pub fn wp_image_description_v1_proxy(conn &wayland.Connection, id u32) WpImageDe
 
 // WpImageDescriptionV1Listener receives the events of a wp_image_description_v1 object.
 pub interface WpImageDescriptionV1Listener {
+mut:
 	// If creating a wp_image_description_v1 object fails for a reason that is
 	// not defined as a protocol error, this event is sent. The requests that
 	// create image description objects define whether and when this can occur.
@@ -1761,7 +1762,6 @@ pub interface WpImageDescriptionV1Listener {
 	// triggered after the image description was successfully formed. Once this
 	// event has been sent, the wp_image_description_v1 object will never become
 	// ready and it can only be destroyed.
-mut:
 	failed(proxy WpImageDescriptionV1, cause u32, msg_ string)
 	// Starting from interface version 2, the 'ready2' event is sent instead of
 	// this event. For the definition of this event, see the 'ready2' event. The
@@ -2102,8 +2102,8 @@ pub fn wp_image_description_info_v1_proxy(conn &wayland.Connection, id u32) WpIm
 
 // WpImageDescriptionInfoV1Listener receives the events of a wp_image_description_info_v1 object.
 pub interface WpImageDescriptionInfoV1Listener {
-	// Signals the end of information events and destroys the object.
 mut:
+	// Signals the end of information events and destroys the object.
 	done(proxy WpImageDescriptionInfoV1)
 	// The icc argument provides a file descriptor to the client which may be
 	// memory-mapped to provide the ICC profile matching the image description.

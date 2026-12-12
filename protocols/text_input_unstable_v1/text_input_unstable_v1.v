@@ -384,9 +384,9 @@ pub fn zwp_text_input_v1_proxy(conn &wayland.Connection, id u32) ZwpTextInputV1 
 
 // ZwpTextInputV1Listener receives the events of a zwp_text_input_v1 object.
 pub interface ZwpTextInputV1Listener {
+mut:
 	// Notify the text_input object when it received focus. Typically in response
 	// to an activate request.
-mut:
 	enter(proxy ZwpTextInputV1, surface wl.WlSurface)
 	// Notify the text_input object when it lost focus. Either in response to a
 	// deactivate request or when the assigned surface lost focus or was

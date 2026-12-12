@@ -345,10 +345,10 @@ pub fn zwlr_screencopy_frame_v1_proxy(conn &wayland.Connection, id u32) ZwlrScre
 
 // ZwlrScreencopyFrameV1Listener receives the events of a zwlr_screencopy_frame_v1 object.
 pub interface ZwlrScreencopyFrameV1Listener {
+mut:
 	// Provides information about wl_shm buffer parameters that need to be used
 	// for this frame. This event is sent once after the frame is created if
 	// wl_shm buffers are supported.
-mut:
 	buffer(proxy ZwlrScreencopyFrameV1, format u32, width u32, height u32, stride u32)
 	// Provides flags about the frame. This event is sent once before the "ready"
 	// event.

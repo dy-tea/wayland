@@ -105,13 +105,13 @@ pub fn wl_display_proxy(conn &wayland.Connection, id u32) WlDisplay {
 
 // WlDisplayListener receives the events of a wl_display object.
 pub interface WlDisplayListener {
+mut:
 	// The error event is sent out when a fatal (non-recoverable) error has
 	// occurred. The object_id argument is the object where the error occurred,
 	// most often in response to a request to that object. The code identifies
 	// the error and is defined by the object interface. As such, each interface
 	// defines its own set of error codes. The message is a brief description of
 	// the error, for (debugging) convenience.
-mut:
 	error(proxy WlDisplay, object_id wayland.Object, code u32, message string)
 	// This event is used internally by the object ID management logic. When the
 	// server stops using an object created by the client, the server sends this
@@ -312,10 +312,10 @@ pub fn wl_registry_proxy(conn &wayland.Connection, id u32) WlRegistry {
 
 // WlRegistryListener receives the events of a wl_registry object.
 pub interface WlRegistryListener {
+mut:
 	// Notify the client of global objects. The event notifies the client that a
 	// global object with the given name is now available, and it implements the
 	// given version of the given interface.
-mut:
 	global(proxy WlRegistry, name u32, interface_ string, version u32)
 	// Notify the client of removed global objects. This event notifies the
 	// client that the global identified by name is no longer available. If the
@@ -426,8 +426,8 @@ pub fn wl_callback_proxy(conn &wayland.Connection, id u32) WlCallback {
 
 // WlCallbackListener receives the events of a wl_callback object.
 pub interface WlCallbackListener {
-	// Notify the client when the related request is done.
 mut:
+	// Notify the client when the related request is done.
 	done(proxy WlCallback, callback_data u32)
 }
 
@@ -755,12 +755,12 @@ pub fn wl_shm_proxy(conn &wayland.Connection, id u32) WlShm {
 
 // WlShmListener receives the events of a wl_shm object.
 pub interface WlShmListener {
+mut:
 	// Informs the client about a valid pixel format that can be used for
 	// buffers. Known formats include argb8888 and xrgb8888. Extensions to
 	// drm_fourcc.h (or the format enum) do not require increasing the wl_shm
 	// version; as a result, clients may receive format codes which were not in
 	// the list at the time the client was made.
-mut:
 	format(proxy WlShm, format u32)
 }
 
@@ -1175,6 +1175,7 @@ pub fn wl_buffer_proxy(conn &wayland.Connection, id u32) WlBuffer {
 
 // WlBufferListener receives the events of a wl_buffer object.
 pub interface WlBufferListener {
+mut:
 	// Sent when this wl_buffer is no longer used by the compositor. For more
 	// information on when release events may or may not be sent, and what
 	// consequences it has, please see the description of wl_surface.attach. If a
@@ -1185,7 +1186,6 @@ pub interface WlBufferListener {
 	// Typically this is possible, when the compositor maintains a copy of the
 	// wl_surface contents, e.g. as a GL texture. This is an important
 	// optimization for GL(ES) compositors with wl_shm clients.
-mut:
 	release(proxy WlBuffer)
 }
 
@@ -1355,9 +1355,9 @@ pub fn wl_data_offer_proxy(conn &wayland.Connection, id u32) WlDataOffer {
 
 // WlDataOfferListener receives the events of a wl_data_offer object.
 pub interface WlDataOfferListener {
+mut:
 	// Sent immediately after creating the wl_data_offer object. One event per
 	// offered mime type.
-mut:
 	offer(proxy WlDataOffer, mime_type string)
 	// This event indicates the actions offered by the data source. It will be
 	// sent immediately after creating the wl_data_offer object, or anytime the
@@ -1635,10 +1635,10 @@ pub fn wl_data_source_proxy(conn &wayland.Connection, id u32) WlDataSource {
 
 // WlDataSourceListener receives the events of a wl_data_source object.
 pub interface WlDataSourceListener {
+mut:
 	// Sent when a target accepts pointer_focus or motion events. If a target
 	// does not accept any of the offered types, type is NULL. Used for feedback
 	// during drag-and-drop.
-mut:
 	target(proxy WlDataSource, mime_type string)
 	// Request for data from the client. Send the data as the specified mime type
 	// over the passed file descriptor, then close it.
@@ -1946,13 +1946,13 @@ pub fn wl_data_device_proxy(conn &wayland.Connection, id u32) WlDataDevice {
 
 // WlDataDeviceListener receives the events of a wl_data_device object.
 pub interface WlDataDeviceListener {
+mut:
 	// The data_offer event introduces a new wl_data_offer object, which will
 	// subsequently be used in either the data_device.enter event (for
 	// drag-and-drop) or the data_device.selection event (for selections).
 	// Immediately following the data_device.data_offer event, the new data_offer
 	// object will send out data_offer.offer events to describe the mime types it
 	// offers.
-mut:
 	data_offer(proxy WlDataDevice, id WlDataOffer)
 	// This event is sent when an active drag-and-drop pointer enters a surface
 	// owned by the client. The position of the pointer at enter time is provided
@@ -2542,9 +2542,9 @@ pub fn wl_shell_surface_proxy(conn &wayland.Connection, id u32) WlShellSurface {
 
 // WlShellSurfaceListener receives the events of a wl_shell_surface object.
 pub interface WlShellSurfaceListener {
+mut:
 	// Ping a client to check if it is receiving events and sending requests. A
 	// client is expected to reply with a pong request.
-mut:
 	ping(proxy WlShellSurface, serial u32)
 	// The configure event asks the client to resize its surface. The size is a
 	// hint, in the sense that the client is free to ignore it if it doesn't
@@ -3036,10 +3036,10 @@ pub fn wl_surface_proxy(conn &wayland.Connection, id u32) WlSurface {
 
 // WlSurfaceListener receives the events of a wl_surface object.
 pub interface WlSurfaceListener {
+mut:
 	// This is emitted whenever a surface's creation, movement, or resizing
 	// results in some part of it being within the scanout region of an output.
 	// Note that a surface may be overlapping with zero or more outputs.
-mut:
 	enter(proxy WlSurface, output WlOutput)
 	// This is emitted whenever a surface's creation, movement, or resizing
 	// results in it no longer having any part of it within the scanout region of
@@ -3532,6 +3532,7 @@ pub fn wl_seat_proxy(conn &wayland.Connection, id u32) WlSeat {
 
 // WlSeatListener receives the events of a wl_seat object.
 pub interface WlSeatListener {
+mut:
 	// This is sent on binding to the seat global or whenever a seat gains or
 	// loses the pointer, keyboard or touch capabilities. The argument is a
 	// capability enum containing the complete set of capabilities this seat has.
@@ -3550,7 +3551,6 @@ pub interface WlSeatListener {
 	// notifying the client of an added pointer capability. The above behavior
 	// also applies to wl_keyboard and wl_touch with the keyboard and touch
 	// capabilities, respectively.
-mut:
 	capabilities(proxy WlSeat, capabilities u32)
 	// In a multi-seat configuration the seat name can be used by clients to help
 	// identify which physical devices the seat represents. The seat name is a
@@ -3946,11 +3946,11 @@ pub fn wl_pointer_proxy(conn &wayland.Connection, id u32) WlPointer {
 
 // WlPointerListener receives the events of a wl_pointer object.
 pub interface WlPointerListener {
+mut:
 	// Notification that this seat's pointer is focused on a certain surface.
 	// When a seat's focus enters a surface, the pointer image is undefined and a
 	// client should respond to this event by setting an appropriate pointer
 	// image with the set_cursor request.
-mut:
 	enter(proxy WlPointer, serial u32, surface WlSurface, surface_x f64, surface_y f64)
 	// Notification that this seat's pointer is no longer focused on a certain
 	// surface. The leave notification is sent before the enter notification for
@@ -4452,11 +4452,11 @@ pub fn wl_keyboard_proxy(conn &wayland.Connection, id u32) WlKeyboard {
 
 // WlKeyboardListener receives the events of a wl_keyboard object.
 pub interface WlKeyboardListener {
+mut:
 	// This event provides a file descriptor to the client which can be
 	// memory-mapped in read-only mode to provide a keyboard mapping description.
 	// From version 7 onwards, the fd must be mapped with MAP_PRIVATE by the
 	// recipient, as MAP_SHARED may fail.
-mut:
 	keymap(proxy WlKeyboard, format u32, fd int, size u32)
 	// Notification that this seat's keyboard focus is on a certain surface. The
 	// compositor must send the wl_keyboard.modifiers event after this event. In
@@ -4770,11 +4770,11 @@ pub fn wl_touch_proxy(conn &wayland.Connection, id u32) WlTouch {
 
 // WlTouchListener receives the events of a wl_touch object.
 pub interface WlTouchListener {
+mut:
 	// A new touch point has appeared on the surface. This touch point is
 	// assigned a unique ID. Future events from this touch point reference this
 	// ID. The ID ceases to be valid after a touch up event and may be reused in
 	// the future.
-mut:
 	down(proxy WlTouch, serial u32, time u32, surface WlSurface, id i32, x f64, y f64)
 	// The touch point has disappeared. No further events will be sent for this
 	// touch point and the touch point's ID is released and may be reused in a
@@ -5071,6 +5071,7 @@ pub fn wl_output_proxy(conn &wayland.Connection, id u32) WlOutput {
 
 // WlOutputListener receives the events of a wl_output object.
 pub interface WlOutputListener {
+mut:
 	// The geometry event describes geometric properties of the output. The event
 	// is sent when binding to the output object and whenever any of the
 	// properties change. The physical size can be set to zero if it doesn't make
@@ -5084,7 +5085,6 @@ pub interface WlOutputListener {
 	// exposing virtual outputs, might fake this information. Instead of using x
 	// and y, clients should use xdg_output.logical_position. Instead of using
 	// make and model, clients should use name and description.
-mut:
 	geometry(proxy WlOutput, x i32, y i32, physical_width i32, physical_height i32, subpixel i32, make string, model string, transform i32)
 	// The mode event describes an available mode for the output. The event is
 	// sent when binding to the output object and there will always be one mode,

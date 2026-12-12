@@ -170,12 +170,12 @@ pub fn zwlr_output_power_v1_proxy(conn &wayland.Connection, id u32) ZwlrOutputPo
 
 // ZwlrOutputPowerV1Listener receives the events of a zwlr_output_power_v1 object.
 pub interface ZwlrOutputPowerV1Listener {
+mut:
 	// Report the power management mode change of an output. The mode event is
 	// sent after an output changed its power management mode. The reason can be
 	// a client using set_mode or the compositor deciding to change an output's
 	// mode. This event is also sent immediately when the object is created so
 	// the client is informed about the current power management mode.
-mut:
 	mode(proxy ZwlrOutputPowerV1, mode u32)
 	// This event indicates that the output power management mode control is no
 	// longer valid. This can happen for a number of reasons, including: - The

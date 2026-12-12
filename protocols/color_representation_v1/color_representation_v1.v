@@ -120,11 +120,11 @@ pub fn wp_color_representation_manager_v1_proxy(conn &wayland.Connection, id u32
 
 // WpColorRepresentationManagerV1Listener receives the events of a wp_color_representation_manager_v1 object.
 pub interface WpColorRepresentationManagerV1Listener {
+mut:
 	// When this object is created, it shall immediately send this event once for
 	// each alpha mode the compositor supports. For the definition of the
 	// supported values, see the wp_color_representation_surface_v1::alpha_mode
 	// enum.
-mut:
 	supported_alpha_mode(proxy WpColorRepresentationManagerV1, alpha_mode u32)
 	// When this object is created, it shall immediately send this event once for
 	// each matrix coefficient and color range combination the compositor

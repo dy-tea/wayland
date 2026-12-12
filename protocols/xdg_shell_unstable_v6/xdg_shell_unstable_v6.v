@@ -109,6 +109,7 @@ pub fn zxdg_shell_v6_proxy(conn &wayland.Connection, id u32) ZxdgShellV6 {
 
 // ZxdgShellV6Listener receives the events of a zxdg_shell_v6 object.
 pub interface ZxdgShellV6Listener {
+mut:
 	// The ping event asks the client if it's still alive. Pass the serial
 	// specified in the event back to the compositor by sending a "pong" request
 	// back with the specified serial. See xdg_shell.ping. Compositors can use
@@ -117,7 +118,6 @@ pub interface ZxdgShellV6Listener {
 	// timeframe. Clients should try to respond in a reasonable amount of time. A
 	// compositor is free to ping in any way it wants, but a client must always
 	// respond to any xdg_shell object it created.
-mut:
 	ping(proxy ZxdgShellV6, serial u32)
 }
 
@@ -593,6 +593,7 @@ pub fn zxdg_surface_v6_proxy(conn &wayland.Connection, id u32) ZxdgSurfaceV6 {
 
 // ZxdgSurfaceV6Listener receives the events of a zxdg_surface_v6 object.
 pub interface ZxdgSurfaceV6Listener {
+mut:
 	// The configure event marks the end of a configure sequence. A configure
 	// sequence is a set of one or more events configuring the state of the
 	// xdg_surface, including the final xdg_surface.configure event. Where
@@ -606,7 +607,6 @@ pub interface ZxdgSurfaceV6Listener {
 	// committing the new surface. If the client receives multiple configure
 	// events before it can respond to one, it is free to discard all but the
 	// last event it received.
-mut:
 	configure(proxy ZxdgSurfaceV6, serial u32)
 }
 
@@ -942,6 +942,7 @@ pub fn zxdg_toplevel_v6_proxy(conn &wayland.Connection, id u32) ZxdgToplevelV6 {
 
 // ZxdgToplevelV6Listener receives the events of a zxdg_toplevel_v6 object.
 pub interface ZxdgToplevelV6Listener {
+mut:
 	// This configure event asks the client to resize its toplevel surface or to
 	// change its state. The configured state should not be applied immediately.
 	// See xdg_surface.configure for details. The width and height arguments
@@ -955,7 +956,6 @@ pub interface ZxdgToplevelV6Listener {
 	// should be drawn. Clients must send an ack_configure in response to this
 	// event. See xdg_surface.configure and xdg_surface.ack_configure for
 	// details.
-mut:
 	configure(proxy ZxdgToplevelV6, width i32, height i32, states []u8)
 	// The close event is sent by the compositor when the user wants the surface
 	// to be closed. This should be equivalent to the user clicking the close
@@ -1336,12 +1336,12 @@ pub fn zxdg_popup_v6_proxy(conn &wayland.Connection, id u32) ZxdgPopupV6 {
 
 // ZxdgPopupV6Listener receives the events of a zxdg_popup_v6 object.
 pub interface ZxdgPopupV6Listener {
+mut:
 	// This event asks the popup surface to configure itself given the
 	// configuration. The configured state should not be applied immediately. See
 	// xdg_surface.configure for details. The x and y arguments represent the
 	// position the popup was placed at given the xdg_positioner rule, relative
 	// to the upper left corner of the window geometry of the parent surface.
-mut:
 	configure(proxy ZxdgPopupV6, x i32, y i32, width i32, height i32)
 	// The popup_done event is sent out when a popup is dismissed by the
 	// compositor. The client should destroy the xdg_popup object at this point.

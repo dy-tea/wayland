@@ -236,6 +236,7 @@ pub fn zwlr_data_control_device_v1_proxy(conn &wayland.Connection, id u32) ZwlrD
 
 // ZwlrDataControlDeviceV1Listener receives the events of a zwlr_data_control_device_v1 object.
 pub interface ZwlrDataControlDeviceV1Listener {
+mut:
 	// The data_offer event introduces a new wlr_data_control_offer object, which
 	// will subsequently be used in either the wlr_data_control_device.selection
 	// event (for the regular clipboard selections) or the
@@ -243,7 +244,6 @@ pub interface ZwlrDataControlDeviceV1Listener {
 	// selections). Immediately following the wlr_data_control_device.data_offer
 	// event, the new data_offer object will send out
 	// wlr_data_control_offer.offer events to describe the MIME types it offers.
-mut:
 	data_offer(proxy ZwlrDataControlDeviceV1, id ZwlrDataControlOfferV1)
 	// The selection event is sent out to notify the client of a new
 	// wlr_data_control_offer for the selection for this device. The
@@ -436,9 +436,9 @@ pub fn zwlr_data_control_source_v1_proxy(conn &wayland.Connection, id u32) ZwlrD
 
 // ZwlrDataControlSourceV1Listener receives the events of a zwlr_data_control_source_v1 object.
 pub interface ZwlrDataControlSourceV1Listener {
+mut:
 	// Request for data from the client. Send the data as the specified MIME type
 	// over the passed file descriptor, then close it.
-mut:
 	send(proxy ZwlrDataControlSourceV1, mime_type string, fd int)
 	// This data source is no longer valid. The data source has been replaced by
 	// another data source. The client should clean up and destroy this data
@@ -567,9 +567,9 @@ pub fn zwlr_data_control_offer_v1_proxy(conn &wayland.Connection, id u32) ZwlrDa
 
 // ZwlrDataControlOfferV1Listener receives the events of a zwlr_data_control_offer_v1 object.
 pub interface ZwlrDataControlOfferV1Listener {
+mut:
 	// Sent immediately after creating the wlr_data_control_offer object. One
 	// event per offered MIME type.
-mut:
 	offer(proxy ZwlrDataControlOfferV1, mime_type string)
 }
 

@@ -278,9 +278,9 @@ pub fn ext_image_copy_capture_session_v1_proxy(conn &wayland.Connection, id u32)
 
 // ExtImageCopyCaptureSessionV1Listener receives the events of a ext_image_copy_capture_session_v1 object.
 pub interface ExtImageCopyCaptureSessionV1Listener {
+mut:
 	// Provides the dimensions of the source image in buffer pixel coordinates.
 	// The client must attach buffers that match this size.
-mut:
 	buffer_size(proxy ExtImageCopyCaptureSessionV1, width u32, height u32)
 	// Provides the format that must be used for shared-memory buffers. This
 	// event may be emitted multiple times, in which case the client may choose
@@ -552,9 +552,9 @@ pub fn ext_image_copy_capture_frame_v1_proxy(conn &wayland.Connection, id u32) E
 
 // ExtImageCopyCaptureFrameV1Listener receives the events of a ext_image_copy_capture_frame_v1 object.
 pub interface ExtImageCopyCaptureFrameV1Listener {
+mut:
 	// This event is sent before the ready event and holds the transform that the
 	// compositor has applied to the buffer contents.
-mut:
 	transform(proxy ExtImageCopyCaptureFrameV1, transform u32)
 	// This event is sent before the ready event. It may be generated multiple
 	// times to describe a region. The first captured frame in a session will
@@ -784,12 +784,12 @@ pub fn ext_image_copy_capture_cursor_session_v1_proxy(conn &wayland.Connection, 
 
 // ExtImageCopyCaptureCursorSessionV1Listener receives the events of a ext_image_copy_capture_cursor_session_v1 object.
 pub interface ExtImageCopyCaptureCursorSessionV1Listener {
+mut:
 	// Sent when a cursor enters the captured area. It shall be generated before
 	// the "position" and "hotspot" events when and only when a cursor enters the
 	// area. The cursor enters the captured area when the cursor image intersects
 	// with the captured area. Note, this is different from e.g.
 	// wl_pointer.enter.
-mut:
 	enter(proxy ExtImageCopyCaptureCursorSessionV1)
 	// Sent when a cursor leaves the captured area. No "position" or "hotspot"
 	// event is generated for the cursor until the cursor enters the captured

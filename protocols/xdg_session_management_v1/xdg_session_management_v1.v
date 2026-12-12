@@ -271,11 +271,11 @@ pub fn xdg_session_v1_proxy(conn &wayland.Connection, id u32) XdgSessionV1 {
 
 // XdgSessionV1Listener receives the events of a xdg_session_v1 object.
 pub interface XdgSessionV1Listener {
+mut:
 	// Emitted at most once some time after getting a new session object. It
 	// means that no previous state was restored, and a new session was created.
 	// The passed id can be persistently stored and used to restore previous
 	// sessions.
-mut:
 	created(proxy XdgSessionV1, session_id string)
 	// Emitted at most once some time after getting a new session object. It
 	// means that previous state was at least partially restored. The same id can
@@ -481,12 +481,12 @@ pub fn xdg_toplevel_session_v1_proxy(conn &wayland.Connection, id u32) XdgToplev
 
 // XdgToplevelSessionV1Listener receives the events of a xdg_toplevel_session_v1 object.
 pub interface XdgToplevelSessionV1Listener {
+mut:
 	// The "restored" event is emitted prior to the first xdg_toplevel.configure
 	// for the toplevel. It will only be emitted after
 	// xdg_session_v1.restore_toplevel, and the initial empty surface state has
 	// been applied, and it indicates that the surface's session is being
 	// restored with this configure event.
-mut:
 	restored(proxy XdgToplevelSessionV1)
 }
 

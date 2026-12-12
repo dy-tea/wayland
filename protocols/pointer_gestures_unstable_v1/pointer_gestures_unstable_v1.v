@@ -280,9 +280,9 @@ pub fn zwp_pointer_gesture_swipe_v1_proxy(conn &wayland.Connection, id u32) ZwpP
 
 // ZwpPointerGestureSwipeV1Listener receives the events of a zwp_pointer_gesture_swipe_v1 object.
 pub interface ZwpPointerGestureSwipeV1Listener {
+mut:
 	// This event is sent when a multi-finger swipe gesture is detected on the
 	// device.
-mut:
 	begin(proxy ZwpPointerGestureSwipeV1, serial u32, time u32, surface wl.WlSurface, fingers u32)
 	// This event is sent when a multi-finger swipe gesture changes the position
 	// of the logical center. The dx and dy coordinates are relative coordinates
@@ -471,9 +471,9 @@ pub fn zwp_pointer_gesture_pinch_v1_proxy(conn &wayland.Connection, id u32) ZwpP
 
 // ZwpPointerGesturePinchV1Listener receives the events of a zwp_pointer_gesture_pinch_v1 object.
 pub interface ZwpPointerGesturePinchV1Listener {
+mut:
 	// This event is sent when a multi-finger pinch gesture is detected on the
 	// device.
-mut:
 	begin(proxy ZwpPointerGesturePinchV1, serial u32, time u32, surface wl.WlSurface, fingers u32)
 	// This event is sent when a multi-finger pinch gesture changes the position
 	// of the logical center, the rotation or the relative scale. The dx and dy
@@ -647,8 +647,8 @@ pub fn zwp_pointer_gesture_hold_v1_proxy(conn &wayland.Connection, id u32) ZwpPo
 
 // ZwpPointerGestureHoldV1Listener receives the events of a zwp_pointer_gesture_hold_v1 object.
 pub interface ZwpPointerGestureHoldV1Listener {
-	// This event is sent when a hold gesture is detected on the device.
 mut:
+	// This event is sent when a hold gesture is detected on the device.
 	begin(proxy ZwpPointerGestureHoldV1, serial u32, time u32, surface wl.WlSurface, fingers u32)
 	// This event is sent when a hold gesture ceases to be valid. This may happen
 	// when the holding fingers are lifted or the gesture is cancelled, for

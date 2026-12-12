@@ -231,11 +231,11 @@ pub fn zwp_tablet_seat_v2_proxy(conn &wayland.Connection, id u32) ZwpTabletSeatV
 
 // ZwpTabletSeatV2Listener receives the events of a zwp_tablet_seat_v2 object.
 pub interface ZwpTabletSeatV2Listener {
+mut:
 	// This event is sent whenever a new tablet becomes available on this seat.
 	// This event only provides the object id of the tablet, any static
 	// information about the tablet (device name, vid/pid, etc.) is sent through
 	// the wp_tablet interface.
-mut:
 	tablet_added(proxy ZwpTabletSeatV2, id ZwpTabletV2)
 	// This event is sent whenever a tool that has not previously been used with
 	// a tablet comes into use. This event only provides the object id of the
@@ -596,10 +596,10 @@ pub fn zwp_tablet_tool_v2_proxy(conn &wayland.Connection, id u32) ZwpTabletToolV
 
 // ZwpTabletToolV2Listener receives the events of a zwp_tablet_tool_v2 object.
 pub interface ZwpTabletToolV2Listener {
+mut:
 	// The tool type is the high-level type of the tool and usually decides the
 	// interaction expected from this tool. This event is sent in the initial
 	// burst of events before the wp_tablet_tool.done event.
-mut:
 	type_(proxy ZwpTabletToolV2, tool_type u32)
 	// If the physical tool can be identified by a unique 64-bit serial number,
 	// this event notifies the client of this serial number. If multiple tablets
@@ -1049,10 +1049,10 @@ pub fn zwp_tablet_v2_proxy(conn &wayland.Connection, id u32) ZwpTabletV2 {
 
 // ZwpTabletV2Listener receives the events of a zwp_tablet_v2 object.
 pub interface ZwpTabletV2Listener {
+mut:
 	// A descriptive name for the tablet device. If the device has no descriptive
 	// name, this event is not sent. This event is sent in the initial burst of
 	// events before the wp_tablet.done event.
-mut:
 	name(proxy ZwpTabletV2, name string)
 	// The USB vendor and product IDs for the tablet device. If the device has no
 	// USB vendor/product ID, this event is not sent. This can happen for virtual
@@ -1233,6 +1233,7 @@ pub fn zwp_tablet_pad_ring_v2_proxy(conn &wayland.Connection, id u32) ZwpTabletP
 
 // ZwpTabletPadRingV2Listener receives the events of a zwp_tablet_pad_ring_v2 object.
 pub interface ZwpTabletPadRingV2Listener {
+mut:
 	// Source information for ring events. This event does not occur on its own.
 	// It is sent before a wp_tablet_pad_ring.frame event and carries the source
 	// information for all events within that frame. The source specifies how
@@ -1240,7 +1241,6 @@ pub interface ZwpTabletPadRingV2Listener {
 	// wp_tablet_pad_ring.source.finger, a wp_tablet_pad_ring.stop event will be
 	// sent when the user lifts the finger off the device. This event is
 	// optional. If the source is unknown for an interaction, no event is sent.
-mut:
 	source(proxy ZwpTabletPadRingV2, source u32)
 	// Sent whenever the angle on a ring changes. The angle is provided in
 	// degrees clockwise from the logical north of the ring in the pad's current
@@ -1435,6 +1435,7 @@ pub fn zwp_tablet_pad_strip_v2_proxy(conn &wayland.Connection, id u32) ZwpTablet
 
 // ZwpTabletPadStripV2Listener receives the events of a zwp_tablet_pad_strip_v2 object.
 pub interface ZwpTabletPadStripV2Listener {
+mut:
 	// Source information for strip events. This event does not occur on its own.
 	// It is sent before a wp_tablet_pad_strip.frame event and carries the source
 	// information for all events within that frame. The source specifies how
@@ -1442,7 +1443,6 @@ pub interface ZwpTabletPadStripV2Listener {
 	// wp_tablet_pad_strip.source.finger, a wp_tablet_pad_strip.stop event will
 	// be sent when the user lifts their finger off the device. This event is
 	// optional. If the source is unknown for an interaction, no event is sent.
-mut:
 	source(proxy ZwpTabletPadStripV2, source u32)
 	// Sent whenever the position on a strip changes. The position is normalized
 	// to a range of [0, 65535], the 0-value represents the top-most and/or
@@ -1668,6 +1668,7 @@ pub fn zwp_tablet_pad_group_v2_proxy(conn &wayland.Connection, id u32) ZwpTablet
 
 // ZwpTabletPadGroupV2Listener receives the events of a zwp_tablet_pad_group_v2 object.
 pub interface ZwpTabletPadGroupV2Listener {
+mut:
 	// Sent on wp_tablet_pad_group initialization to announce the available
 	// buttons in the group. Button indices start at 0, a button may only be in
 	// one group at a time. This event is first sent in the initial burst of
@@ -1677,7 +1678,6 @@ pub interface ZwpTabletPadGroupV2Listener {
 	// changes to the mapping of these reserved buttons. If the compositor
 	// happens to reserve all buttons in a group, this event will be sent with an
 	// empty array.
-mut:
 	buttons(proxy ZwpTabletPadGroupV2, buttons []u8)
 	// Sent on wp_tablet_pad_group initialization to announce available rings.
 	// One event is sent for each ring available on this pad group. This event is
@@ -1967,11 +1967,11 @@ pub fn zwp_tablet_pad_v2_proxy(conn &wayland.Connection, id u32) ZwpTabletPadV2 
 
 // ZwpTabletPadV2Listener receives the events of a zwp_tablet_pad_v2 object.
 pub interface ZwpTabletPadV2Listener {
+mut:
 	// Sent on wp_tablet_pad initialization to announce available groups. One
 	// event is sent for each pad group available. This event is sent in the
 	// initial burst of events before the wp_tablet_pad.done event. At least one
 	// group will be announced.
-mut:
 	group(proxy ZwpTabletPadV2, pad_group ZwpTabletPadGroupV2)
 	// A system-specific device path that indicates which device is behind this
 	// wp_tablet_pad. This information may be used to gather additional

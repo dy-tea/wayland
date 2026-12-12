@@ -315,12 +315,12 @@ pub fn zwp_text_input_v3_proxy(conn &wayland.Connection, id u32) ZwpTextInputV3 
 
 // ZwpTextInputV3Listener receives the events of a zwp_text_input_v3 object.
 pub interface ZwpTextInputV3Listener {
+mut:
 	// Notification that this seat's text-input focus is on a certain surface. If
 	// client has created multiple text input objects, compositor must send this
 	// event to all of them. When the seat has the keyboard capability the
 	// text-input focus follows the keyboard focus. This event sets the current
 	// surface for the text-input object.
-mut:
 	enter(proxy ZwpTextInputV3, surface wl.WlSurface)
 	// Notification that this seat's text-input focus is no longer on a certain
 	// surface. The client should reset any preedit string previously set. The

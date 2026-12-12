@@ -248,11 +248,11 @@ pub fn zxdg_exported_v1_proxy(conn &wayland.Connection, id u32) ZxdgExportedV1 {
 
 // ZxdgExportedV1Listener receives the events of a zxdg_exported_v1 object.
 pub interface ZxdgExportedV1Listener {
+mut:
 	// The handle event contains the unique handle of this exported surface
 	// reference. It may be shared with any client, which then can use it to
 	// import the surface by calling xdg_importer.import. A handle may be used to
 	// import the surface multiple times.
-mut:
 	handle(proxy ZxdgExportedV1, handle string)
 }
 
@@ -351,11 +351,11 @@ pub fn zxdg_imported_v1_proxy(conn &wayland.Connection, id u32) ZxdgImportedV1 {
 
 // ZxdgImportedV1Listener receives the events of a zxdg_imported_v1 object.
 pub interface ZxdgImportedV1Listener {
+mut:
 	// The imported surface handle has been destroyed and any relationship set up
 	// has been invalidated. This may happen for various reasons, for example if
 	// the exported surface or the exported surface handle has been destroyed, if
 	// the handle used for importing was invalid.
-mut:
 	destroyed(proxy ZxdgImportedV1)
 }
 

@@ -121,6 +121,7 @@ pub fn wp_drm_lease_device_v1_proxy(conn &wayland.Connection, id u32) WpDrmLease
 
 // WpDrmLeaseDeviceV1Listener receives the events of a wp_drm_lease_device_v1 object.
 pub interface WpDrmLeaseDeviceV1Listener {
+mut:
 	// The compositor will send this event when the wp_drm_lease_device_v1 global
 	// is bound, although there are no guarantees as to how long this takes - the
 	// compositor might need to wait until regaining DRM master. The included fd
@@ -129,7 +130,6 @@ pub interface WpDrmLeaseDeviceV1Listener {
 	// the client the ability to query DRM and discover information which may
 	// help them pick the appropriate DRM device or select the appropriate
 	// connectors therein.
-mut:
 	drm_fd(proxy WpDrmLeaseDeviceV1, fd int)
 	// The compositor will use this event to advertise connectors available for
 	// lease by clients. This object may be passed into a lease request to
@@ -316,13 +316,13 @@ pub fn wp_drm_lease_connector_v1_proxy(conn &wayland.Connection, id u32) WpDrmLe
 
 // WpDrmLeaseConnectorV1Listener receives the events of a wp_drm_lease_connector_v1 object.
 pub interface WpDrmLeaseConnectorV1Listener {
+mut:
 	// The compositor sends this event once the connector is created to indicate
 	// the name of this connector. This will not change for the duration of the
 	// Wayland session, but is not guaranteed to be consistent between sessions.
 	// If the compositor supports wl_output version 4 and this connector
 	// corresponds to a wl_output, the compositor should use the same name as for
 	// the wl_output.
-mut:
 	name(proxy WpDrmLeaseConnectorV1, name string)
 	// The compositor sends this event once the connector is created to provide a
 	// human-readable description for this connector, which may be presented to
@@ -568,6 +568,7 @@ pub fn wp_drm_lease_v1_proxy(conn &wayland.Connection, id u32) WpDrmLeaseV1 {
 
 // WpDrmLeaseV1Listener receives the events of a wp_drm_lease_v1 object.
 pub interface WpDrmLeaseV1Listener {
+mut:
 	// This event returns a file descriptor suitable for use with DRM-related
 	// ioctls. The client should use drmModeGetLease to enumerate the DRM objects
 	// which have been leased to them. The compositor guarantees it will not use
@@ -575,7 +576,6 @@ pub interface WpDrmLeaseV1Listener {
 	// compositor cannot or will not grant a lease for the requested connectors,
 	// it will not send this event, instead sending the finished event. The
 	// compositor will send this event at most once during this objects lifetime.
-mut:
 	lease_fd(proxy WpDrmLeaseV1, leased_fd int)
 	// The compositor uses this event to either reject a lease request, or if it
 	// previously sent a lease_fd, to notify the client that the lease has been

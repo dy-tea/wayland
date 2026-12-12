@@ -140,6 +140,7 @@ pub fn zwp_fullscreen_shell_v1_proxy(conn &wayland.Connection, id u32) ZwpFullsc
 
 // ZwpFullscreenShellV1Listener receives the events of a zwp_fullscreen_shell_v1 object.
 pub interface ZwpFullscreenShellV1Listener {
+mut:
 	// Advertises a single capability of the compositor. When the
 	// wl_fullscreen_shell interface is bound, this event is emitted once for
 	// each capability advertised. Valid capabilities are given by the
@@ -147,7 +148,6 @@ pub interface ZwpFullscreenShellV1Listener {
 	// any of these capabilities, they should use a wl_display.sync request
 	// immediately after binding to ensure that they receive all the capability
 	// events.
-mut:
 	capability(proxy ZwpFullscreenShellV1, capability u32)
 }
 
@@ -331,11 +331,11 @@ pub fn zwp_fullscreen_shell_mode_feedback_v1_proxy(conn &wayland.Connection, id 
 
 // ZwpFullscreenShellModeFeedbackV1Listener receives the events of a zwp_fullscreen_shell_mode_feedback_v1 object.
 pub interface ZwpFullscreenShellModeFeedbackV1Listener {
+mut:
 	// This event indicates that the attempted mode switch operation was
 	// successful. A surface of the size requested in the mode switch will fill
 	// the output without scaling. Upon receiving this event, the client should
 	// destroy the wl_fullscreen_shell_mode_feedback object.
-mut:
 	mode_successful(proxy ZwpFullscreenShellModeFeedbackV1)
 	// This event indicates that the attempted mode switch operation failed. This
 	// may be because the requested output mode is not possible or it may mean

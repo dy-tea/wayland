@@ -22,7 +22,7 @@ module wlr_layer_shell_unstable_v1
 
 import wayland
 import wayland.protocols.wayland as wl
-import wayland.protocols.xdg_shell
+import wayland.protocols.xdg_shell_unstable_v5
 
 // zwlr_layer_shell_v1
 
@@ -328,6 +328,7 @@ pub fn zwlr_layer_surface_v1_proxy(conn &wayland.Connection, id u32) ZwlrLayerSu
 
 // ZwlrLayerSurfaceV1Listener receives the events of a zwlr_layer_surface_v1 object.
 pub interface ZwlrLayerSurfaceV1Listener {
+mut:
 	// The configure event asks the client to resize its surface. Clients should
 	// arrange their surface for the new states, and then send an ack_configure
 	// request with the serial sent in this configure event at some point before
@@ -340,7 +341,6 @@ pub interface ZwlrLayerSurfaceV1Listener {
 	// (e.g. 'top' and 'bottom'), the surface will be centered on this axis. If
 	// the width or height arguments are zero, it means the client should decide
 	// its own window dimension.
-mut:
 	configure(proxy ZwlrLayerSurfaceV1, serial u32, width u32, height u32)
 	// The closed event is sent by the compositor when the surface will no longer
 	// be shown. The output may have been destroyed or the user may have asked
@@ -462,7 +462,7 @@ pub fn (proxy &ZwlrLayerSurfaceV1) set_keyboard_interactivity(keyboard_interacti
 // NULL, and this request must be invoked before committing the popup's
 // initial state. See the documentation of xdg_popup for more details about
 // what an xdg_popup is and how it is used.
-pub fn (proxy &ZwlrLayerSurfaceV1) get_popup(popup xdg_shell.XdgPopup) ! {
+pub fn (proxy &ZwlrLayerSurfaceV1) get_popup(popup xdg_shell_unstable_v5.XdgPopup) ! {
 	proxy.conn.request(proxy.id, 5, [wayland.ArgValue(wayland.ObjectRef{ id: popup.id })])!
 }
 

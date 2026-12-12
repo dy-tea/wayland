@@ -171,6 +171,7 @@ pub fn zwp_linux_dmabuf_v1_proxy(conn &wayland.Connection, id u32) ZwpLinuxDmabu
 
 // ZwpLinuxDmabufV1Listener receives the events of a zwp_linux_dmabuf_v1 object.
 pub interface ZwpLinuxDmabufV1Listener {
+mut:
 	// This event advertises one buffer format that the server supports. All the
 	// supported formats are advertised once when the client binds to this
 	// interface. A roundtrip after binding guarantees that the client has
@@ -178,7 +179,6 @@ pub interface ZwpLinuxDmabufV1Listener {
 	// see the zwp_linux_buffer_params_v1::create request. Starting version 4,
 	// the format event is deprecated and must not be sent by compositors.
 	// Instead, use get_default_feedback or get_surface_feedback.
-mut:
 	format(proxy ZwpLinuxDmabufV1, format u32)
 	// This event advertises the formats that the server supports, along with the
 	// modifiers supported for each format. All the supported modifiers for all
@@ -448,10 +448,10 @@ pub fn zwp_linux_buffer_params_v1_proxy(conn &wayland.Connection, id u32) ZwpLin
 
 // ZwpLinuxBufferParamsV1Listener receives the events of a zwp_linux_buffer_params_v1 object.
 pub interface ZwpLinuxBufferParamsV1Listener {
+mut:
 	// This event indicates that the attempted buffer creation was successful. It
 	// provides the new wl_buffer referencing the dmabuf(s). Upon receiving this
 	// event, the client should destroy the zwp_linux_buffer_params_v1 object.
-mut:
 	created(proxy ZwpLinuxBufferParamsV1, buffer wl.WlBuffer)
 	// This event indicates that the attempted buffer creation has failed. It
 	// usually means that one of the dmabuf constraints has not been fulfilled.
@@ -752,10 +752,10 @@ pub fn zwp_linux_dmabuf_feedback_v1_proxy(conn &wayland.Connection, id u32) ZwpL
 
 // ZwpLinuxDmabufFeedbackV1Listener receives the events of a zwp_linux_dmabuf_feedback_v1 object.
 pub interface ZwpLinuxDmabufFeedbackV1Listener {
+mut:
 	// This event is sent after all parameters of a wp_linux_dmabuf_feedback
 	// object have been sent. This allows changes to the wp_linux_dmabuf_feedback
 	// parameters to be seen as atomic, even if they happen via multiple events.
-mut:
 	done(proxy ZwpLinuxDmabufFeedbackV1)
 	// This event provides a file descriptor which can be memory-mapped to access
 	// the format and modifier table. The table contains a tightly packed array

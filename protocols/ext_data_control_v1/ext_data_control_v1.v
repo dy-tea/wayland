@@ -229,6 +229,7 @@ pub fn ext_data_control_device_v1_proxy(conn &wayland.Connection, id u32) ExtDat
 
 // ExtDataControlDeviceV1Listener receives the events of a ext_data_control_device_v1 object.
 pub interface ExtDataControlDeviceV1Listener {
+mut:
 	// The data_offer event introduces a new ext_data_control_offer object, which
 	// will subsequently be used in either the ext_data_control_device.selection
 	// event (for the regular clipboard selections) or the
@@ -236,7 +237,6 @@ pub interface ExtDataControlDeviceV1Listener {
 	// selections). Immediately following the ext_data_control_device.data_offer
 	// event, the new data_offer object will send out
 	// ext_data_control_offer.offer events to describe the MIME types it offers.
-mut:
 	data_offer(proxy ExtDataControlDeviceV1, id ExtDataControlOfferV1)
 	// The selection event is sent out to notify the client of a new
 	// ext_data_control_offer for the selection for this device. The
@@ -431,9 +431,9 @@ pub fn ext_data_control_source_v1_proxy(conn &wayland.Connection, id u32) ExtDat
 
 // ExtDataControlSourceV1Listener receives the events of a ext_data_control_source_v1 object.
 pub interface ExtDataControlSourceV1Listener {
+mut:
 	// Request for data from the client. Send the data as the specified MIME type
 	// over the passed file descriptor, then close it.
-mut:
 	send(proxy ExtDataControlSourceV1, mime_type string, fd int)
 	// This data source is no longer valid. The data source has been replaced by
 	// another data source. The client should clean up and destroy this data
@@ -562,9 +562,9 @@ pub fn ext_data_control_offer_v1_proxy(conn &wayland.Connection, id u32) ExtData
 
 // ExtDataControlOfferV1Listener receives the events of a ext_data_control_offer_v1 object.
 pub interface ExtDataControlOfferV1Listener {
+mut:
 	// Sent immediately after creating the ext_data_control_offer object. One
 	// event per offered MIME type.
-mut:
 	offer(proxy ExtDataControlOfferV1, mime_type string)
 }
 

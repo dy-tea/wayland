@@ -113,6 +113,7 @@ pub fn xdg_wm_base_proxy(conn &wayland.Connection, id u32) XdgWmBase {
 
 // XdgWmBaseListener receives the events of a xdg_wm_base object.
 pub interface XdgWmBaseListener {
+mut:
 	// The ping event asks the client if it's still alive. Pass the serial
 	// specified in the event back to the compositor by sending a "pong" request
 	// back with the specified serial. See xdg_wm_base.pong. Compositors can use
@@ -123,7 +124,6 @@ pub interface XdgWmBaseListener {
 	// disconnect unresponsive clients. A compositor is free to ping in any way
 	// it wants, but a client must always respond to any xdg_wm_base object it
 	// created.
-mut:
 	ping(proxy XdgWmBase, serial u32)
 }
 
@@ -670,6 +670,7 @@ pub fn xdg_surface_proxy(conn &wayland.Connection, id u32) XdgSurface {
 
 // XdgSurfaceListener receives the events of a xdg_surface object.
 pub interface XdgSurfaceListener {
+mut:
 	// The configure event marks the end of a configure sequence. A configure
 	// sequence is a set of one or more events configuring the state of the
 	// xdg_surface, including the final xdg_surface.configure event. Where
@@ -683,7 +684,6 @@ pub interface XdgSurfaceListener {
 	// committing the new surface. If the client receives multiple configure
 	// events before it can respond to one, it is free to discard all but the
 	// last event it received.
-mut:
 	configure(proxy XdgSurface, serial u32)
 }
 
@@ -1085,6 +1085,7 @@ pub fn xdg_toplevel_proxy(conn &wayland.Connection, id u32) XdgToplevel {
 
 // XdgToplevelListener receives the events of a xdg_toplevel object.
 pub interface XdgToplevelListener {
+mut:
 	// This configure event asks the client to resize its toplevel surface or to
 	// change its state. The configured state should not be applied immediately.
 	// See xdg_surface.configure for details. The width and height arguments
@@ -1099,7 +1100,6 @@ pub interface XdgToplevelListener {
 	// integers in native endianness. State values are defined in the state enum.
 	// Clients must send an ack_configure in response to this event. See
 	// xdg_surface.configure and xdg_surface.ack_configure for details.
-mut:
 	configure(proxy XdgToplevel, width i32, height i32, states []u8)
 	// The close event is sent by the compositor when the user wants the surface
 	// to be closed. This should be equivalent to the user clicking the close
@@ -1598,6 +1598,7 @@ pub fn xdg_popup_proxy(conn &wayland.Connection, id u32) XdgPopup {
 
 // XdgPopupListener receives the events of a xdg_popup object.
 pub interface XdgPopupListener {
+mut:
 	// This event asks the popup surface to configure itself given the
 	// configuration. The configured state should not be applied immediately. See
 	// xdg_surface.configure for details. The x and y arguments represent the
@@ -1607,7 +1608,6 @@ pub interface XdgPopupListener {
 	// once for the initial configuration. Starting with version 3, it may be
 	// sent again if the popup is setup with an xdg_positioner with set_reactive
 	// requested, or in response to xdg_popup.reposition requests.
-mut:
 	configure(proxy XdgPopup, x i32, y i32, width i32, height i32)
 	// The popup_done event is sent out when a popup is dismissed by the
 	// compositor. The client should destroy the xdg_popup object at this point.

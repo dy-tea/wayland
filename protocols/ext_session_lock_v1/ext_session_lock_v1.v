@@ -211,13 +211,13 @@ pub fn ext_session_lock_v1_proxy(conn &wayland.Connection, id u32) ExtSessionLoc
 
 // ExtSessionLockV1Listener receives the events of a ext_session_lock_v1 object.
 pub interface ExtSessionLockV1Listener {
+mut:
 	// This client is now responsible for displaying graphics while the session
 	// is locked and deciding when to unlock the session. The locked event must
 	// not be sent until a new "locked" frame has been presented on all outputs
 	// and no security sensitive normal/unlocked content is possibly visible. If
 	// this event is sent, making the destroy request is a protocol error, the
 	// lock object must be destroyed using the unlock_and_destroy request.
-mut:
 	locked(proxy ExtSessionLockV1)
 	// The compositor has decided that the session lock should be destroyed as it
 	// will no longer be used by the compositor. Exactly when this event is sent
@@ -418,12 +418,12 @@ pub fn ext_session_lock_surface_v1_proxy(conn &wayland.Connection, id u32) ExtSe
 
 // ExtSessionLockSurfaceV1Listener receives the events of a ext_session_lock_surface_v1 object.
 pub interface ExtSessionLockSurfaceV1Listener {
+mut:
 	// This event is sent once on binding the interface and may be sent again at
 	// the compositor's discretion, for example if output geometry changes. The
 	// width and height are in surface-local coordinates and are exact
 	// requirements. Failing to match these surface dimensions in the next commit
 	// after acking a configure is a protocol error.
-mut:
 	configure(proxy ExtSessionLockSurfaceV1, serial u32, width u32, height u32)
 }
 

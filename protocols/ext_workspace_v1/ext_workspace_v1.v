@@ -108,11 +108,11 @@ pub fn ext_workspace_manager_v1_proxy(conn &wayland.Connection, id u32) ExtWorks
 
 // ExtWorkspaceManagerV1Listener receives the events of a ext_workspace_manager_v1 object.
 pub interface ExtWorkspaceManagerV1Listener {
+mut:
 	// This event is emitted whenever a new workspace group has been created. All
 	// initial details of the workspace group (outputs) will be sent immediately
 	// after this event via the corresponding events in
 	// ext_workspace_group_handle_v1 and ext_workspace_handle_v1.
-mut:
 	workspace_group(proxy ExtWorkspaceManagerV1, workspace_group ExtWorkspaceGroupHandleV1)
 	// This event is emitted whenever a new workspace has been created. All
 	// initial details of the workspace (name, coordinates, state) will be sent
@@ -325,6 +325,7 @@ pub fn ext_workspace_group_handle_v1_proxy(conn &wayland.Connection, id u32) Ext
 
 // ExtWorkspaceGroupHandleV1Listener receives the events of a ext_workspace_group_handle_v1 object.
 pub interface ExtWorkspaceGroupHandleV1Listener {
+mut:
 	// This event advertises the capabilities supported by the compositor. If a
 	// capability isn't supported, clients should hide or disable the UI elements
 	// that expose this functionality. For instance, if the compositor doesn't
@@ -335,7 +336,6 @@ pub interface ExtWorkspaceGroupHandleV1Listener {
 	// create_workspace requests. Compositors must send this event once after
 	// creation of an ext_workspace_group_handle_v1. When the capabilities
 	// change, compositors must send this event again.
-mut:
 	capabilities(proxy ExtWorkspaceGroupHandleV1, capabilities u32)
 	// This event is emitted whenever an output is assigned to the workspace
 	// group or a new `wl_output` object is bound by the client, which was
@@ -578,6 +578,7 @@ pub fn ext_workspace_handle_v1_proxy(conn &wayland.Connection, id u32) ExtWorksp
 
 // ExtWorkspaceHandleV1Listener receives the events of a ext_workspace_handle_v1 object.
 pub interface ExtWorkspaceHandleV1Listener {
+mut:
 	// If this event is emitted, it will be send immediately after the
 	// ext_workspace_handle_v1 is created or when an id is assigned to a
 	// workspace (at most once during its lifetime). An id will never change
@@ -588,7 +589,6 @@ pub interface ExtWorkspaceHandleV1Listener {
 	// used by clients to store preferences for workspaces. Workspaces without
 	// ids should be considered temporary and any data associated with them
 	// should be deleted once the respective object is lost.
-mut:
 	id(proxy ExtWorkspaceHandleV1, id string)
 	// This event is emitted immediately after the ext_workspace_handle_v1 is
 	// created and whenever the name of the workspace changes. A name is meant to

@@ -240,9 +240,9 @@ pub fn xdg_activation_token_v1_proxy(conn &wayland.Connection, id u32) XdgActiva
 
 // XdgActivationTokenV1Listener receives the events of a xdg_activation_token_v1 object.
 pub interface XdgActivationTokenV1Listener {
+mut:
 	// The 'done' event contains the unique token of this activation request and
 	// notifies that the provider is done.
-mut:
 	done(proxy XdgActivationTokenV1, token string)
 }
 

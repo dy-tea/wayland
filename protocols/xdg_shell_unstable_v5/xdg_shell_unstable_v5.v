@@ -146,6 +146,7 @@ pub fn xdg_shell_proxy(conn &wayland.Connection, id u32) XdgShell {
 
 // XdgShellListener receives the events of a xdg_shell object.
 pub interface XdgShellListener {
+mut:
 	// The ping event asks the client if it's still alive. Pass the serial
 	// specified in the event back to the compositor by sending a "pong" request
 	// back with the specified serial. Compositors can use this to determine if
@@ -154,7 +155,6 @@ pub interface XdgShellListener {
 	// try to respond in a reasonable amount of time. A compositor is free to
 	// ping in any way it wants, but a client must always respond to any
 	// xdg_shell object it created.
-mut:
 	ping(proxy XdgShell, serial u32)
 }
 
@@ -498,6 +498,7 @@ pub fn xdg_surface_proxy(conn &wayland.Connection, id u32) XdgSurface {
 
 // XdgSurfaceListener receives the events of a xdg_surface object.
 pub interface XdgSurfaceListener {
+mut:
 	// The configure event asks the client to resize its surface or to change its
 	// state. The width and height arguments specify a hint to the window about
 	// how its surface should be resized in window geometry coordinates. See
@@ -512,7 +513,6 @@ pub interface XdgSurfaceListener {
 	// committing the new surface. If the client receives multiple configure
 	// events before it can respond to one, it is free to discard all but the
 	// last event it received.
-mut:
 	configure(proxy XdgSurface, width i32, height i32, states []u8, serial u32)
 	// The close event is sent by the compositor when the user wants the surface
 	// to be closed. This should be equivalent to the user clicking the close
@@ -857,9 +857,9 @@ pub fn xdg_popup_proxy(conn &wayland.Connection, id u32) XdgPopup {
 
 // XdgPopupListener receives the events of a xdg_popup object.
 pub interface XdgPopupListener {
+mut:
 	// The popup_done event is sent out when a popup is dismissed by the
 	// compositor. The client should destroy the xdg_popup object at this point.
-mut:
 	popup_done(proxy XdgPopup)
 }
 

@@ -210,11 +210,11 @@ pub fn zxdg_output_v1_proxy(conn &wayland.Connection, id u32) ZxdgOutputV1 {
 
 // ZxdgOutputV1Listener receives the events of a zxdg_output_v1 object.
 pub interface ZxdgOutputV1Listener {
+mut:
 	// The position event describes the location of the wl_output within the
 	// global compositor space. The logical_position event is sent after creating
 	// an xdg_output (see xdg_output_manager.get_xdg_output) and whenever the
 	// location of the output changes within the global compositor space.
-mut:
 	logical_position(proxy ZxdgOutputV1, x i32, y i32)
 	// The logical_size event describes the size of the output in the global
 	// compositor space. Most regular Wayland clients should not pay attention to

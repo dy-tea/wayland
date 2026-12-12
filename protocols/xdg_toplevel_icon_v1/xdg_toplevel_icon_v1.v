@@ -114,6 +114,7 @@ pub fn xdg_toplevel_icon_manager_v1_proxy(conn &wayland.Connection, id u32) XdgT
 
 // XdgToplevelIconManagerV1Listener receives the events of a xdg_toplevel_icon_manager_v1 object.
 pub interface XdgToplevelIconManagerV1Listener {
+mut:
 	// This event indicates an icon size the compositor prefers to be available
 	// if the client has scalable icons and can render to any size. When the
 	// 'xdg_toplevel_icon_manager_v1' object is created, the compositor may send
@@ -123,7 +124,6 @@ pub interface XdgToplevelIconManagerV1Listener {
 	// size. A sequence of 'icon_size' events must be finished with a 'done'
 	// event. If the compositor has no size preferences, it must still send the
 	// 'done' event, without any preceding 'icon_size' events.
-mut:
 	icon_size(proxy XdgToplevelIconManagerV1, size i32)
 	// This event is sent after all 'icon_size' events have been sent.
 	done(proxy XdgToplevelIconManagerV1)
