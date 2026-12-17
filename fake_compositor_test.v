@@ -8,7 +8,9 @@ import os
 import wayland.protocols.viewporter
 import wayland.protocols.wayland
 import wayland.protocols.wlr_data_control_unstable_v1 as data_control
+import wayland.protocols.wlr_foreign_toplevel_management_unstable_v1 as foreign_toplevel
 import wayland.protocols.wlr_layer_shell_unstable_v1 as layer_shell
+import wayland.protocols.wlr_output_management_unstable_v1 as output_management
 import wayland.protocols.xdg_shell
 
 // End to end tests against a compositor implemented in this file.
@@ -1654,4 +1656,366 @@ fn test_send_retries_eintr() {
 	got := receive_bytes(eintr_test_fd, marker.len, false)!
 	assert got.n == marker.len
 	assert got.data == marker
+}
+
+// --- wlr-output-management-v1 -------------------------------------------------
+
+struct OutputMgmtState {
+mut:
+	head        output_management.ZwlrOutputHeadV1
+	mode        output_management.ZwlrOutputModeV1
+	serial      u32
+	done        bool
+	name        string
+	scale       f64
+	width       i32
+	height      i32
+	refresh     i32
+	preferred   bool
+	mode_active bool
+	succeeded   bool
+}
+
+struct OutputMgmtManagerListener {
+mut:
+	state &OutputMgmtState
+}
+
+fn (mut listener OutputMgmtManagerListener) head(_proxy output_management.ZwlrOutputManagerV1, head output_management.ZwlrOutputHeadV1) {
+	listener.state.head = head
+	head.set_listener(&OutputMgmtHeadListener{
+		state: listener.state
+	}) or {}
+}
+
+fn (mut listener OutputMgmtManagerListener) done(_proxy output_management.ZwlrOutputManagerV1, serial u32) {
+	listener.state.serial = serial
+	listener.state.done = true
+}
+
+fn (mut listener OutputMgmtManagerListener) finished(_proxy output_management.ZwlrOutputManagerV1) {
+}
+
+struct OutputMgmtHeadListener {
+mut:
+	state &OutputMgmtState
+}
+
+fn (mut listener OutputMgmtHeadListener) name(_proxy output_management.ZwlrOutputHeadV1, name string) {
+	listener.state.name = name
+}
+
+fn (mut listener OutputMgmtHeadListener) description(_proxy output_management.ZwlrOutputHeadV1, _description string) {
+}
+
+fn (mut listener OutputMgmtHeadListener) physical_size(_proxy output_management.ZwlrOutputHeadV1, _width i32, _height i32) {
+}
+
+fn (mut listener OutputMgmtHeadListener) mode(_proxy output_management.ZwlrOutputHeadV1, mode output_management.ZwlrOutputModeV1) {
+	listener.state.mode = mode
+	mode.set_listener(&OutputMgmtModeListener{
+		state: listener.state
+	}) or {}
+}
+
+fn (mut listener OutputMgmtHeadListener) enabled(_proxy output_management.ZwlrOutputHeadV1, _enabled i32) {
+}
+
+fn (mut listener OutputMgmtHeadListener) current_mode(_proxy output_management.ZwlrOutputHeadV1, mode output_management.ZwlrOutputModeV1) {
+	listener.state.mode_active = mode.id == listener.state.mode.id
+}
+
+fn (mut listener OutputMgmtHeadListener) position(_proxy output_management.ZwlrOutputHeadV1, _x i32, _y i32) {
+}
+
+fn (mut listener OutputMgmtHeadListener) transform(_proxy output_management.ZwlrOutputHeadV1, _transform i32) {
+}
+
+fn (mut listener OutputMgmtHeadListener) scale(_proxy output_management.ZwlrOutputHeadV1, scale f64) {
+	listener.state.scale = scale
+}
+
+fn (mut listener OutputMgmtHeadListener) finished(_proxy output_management.ZwlrOutputHeadV1) {
+}
+
+fn (mut listener OutputMgmtHeadListener) make(_proxy output_management.ZwlrOutputHeadV1, _make string) {
+}
+
+fn (mut listener OutputMgmtHeadListener) model(_proxy output_management.ZwlrOutputHeadV1, _model string) {
+}
+
+fn (mut listener OutputMgmtHeadListener) serial_number(_proxy output_management.ZwlrOutputHeadV1, _serial_number string) {
+}
+
+fn (mut listener OutputMgmtHeadListener) adaptive_sync(_proxy output_management.ZwlrOutputHeadV1, _state u32) {
+}
+
+struct OutputMgmtModeListener {
+mut:
+	state &OutputMgmtState
+}
+
+fn (mut listener OutputMgmtModeListener) size(_proxy output_management.ZwlrOutputModeV1, width i32, height i32) {
+	listener.state.width = width
+	listener.state.height = height
+}
+
+fn (mut listener OutputMgmtModeListener) refresh(_proxy output_management.ZwlrOutputModeV1, refresh i32) {
+	listener.state.refresh = refresh
+}
+
+fn (mut listener OutputMgmtModeListener) preferred(_proxy output_management.ZwlrOutputModeV1) {
+	listener.state.preferred = true
+}
+
+fn (mut listener OutputMgmtModeListener) finished(_proxy output_management.ZwlrOutputModeV1) {
+}
+
+struct OutputMgmtConfigListener {
+mut:
+	succeeded bool
+}
+
+fn (mut listener OutputMgmtConfigListener) succeeded(_proxy output_management.ZwlrOutputConfigurationV1) {
+	listener.succeeded = true
+}
+
+fn (mut listener OutputMgmtConfigListener) failed(_proxy output_management.ZwlrOutputConfigurationV1) {
+}
+
+fn (mut listener OutputMgmtConfigListener) cancelled(_proxy output_management.ZwlrOutputConfigurationV1) {
+}
+
+fn test_wlr_output_management_flow() {
+	mut client, server_fd := new_pair()!
+	defer {
+		client.close()
+		os.fd_close(server_fd)
+	}
+	manager_global, _ := event_bytes(u32(2), 0, [
+		ArgValue(u32(1)),
+		ArgValue('zwlr_output_manager_v1'),
+		ArgValue(u32(4)),
+	])
+	done, _ := event_bytes(u32(3), 0, [ArgValue(u32(1))])
+	server_write(server_fd, join_bytes([manager_global, done]), [])!
+	globals := client.globals()!
+	manager := output_management.bind_zwlr_output_manager_v1(client, globals.find('zwlr_output_manager_v1')!)!
+	server_read_available(server_fd)!
+
+	mut state := OutputMgmtState{}
+	manager.set_listener(&OutputMgmtManagerListener{
+		state: &state
+	})!
+
+	// The compositor creates the head and mode objects from its own id space
+	// and describes them until manager.done closes the batch.
+	head_id := server_id_start
+	mode_id := server_id_start + 1
+	manager_head, _ := event_bytes(manager.id, 0, [ArgValue(ObjectRef{
+		id: head_id
+	})])
+	head_name, _ := event_bytes(head_id, 0, [ArgValue('DP-1')])
+	head_mode, _ := event_bytes(head_id, 3, [ArgValue(ObjectRef{
+		id: mode_id
+	})])
+	mode_size, _ := event_bytes(mode_id, 0, [ArgValue(i32(2560)), ArgValue(i32(1440))])
+	mode_refresh, _ := event_bytes(mode_id, 1, [ArgValue(i32(60000))])
+	mode_preferred, _ := event_bytes(mode_id, 2, [])
+	head_enabled, _ := event_bytes(head_id, 4, [ArgValue(i32(1))])
+	head_current_mode, _ := event_bytes(head_id, 5, [ArgValue(ObjectRef{
+		id: mode_id
+	})])
+	head_position, _ := event_bytes(head_id, 6, [ArgValue(i32(0)), ArgValue(i32(0))])
+	head_transform, _ := event_bytes(head_id, 7, [ArgValue(i32(0))])
+	head_scale, _ := event_bytes(head_id, 8, [ArgValue(Fixed.new(1.5))])
+	manager_done, _ := event_bytes(manager.id, 1, [ArgValue(u32(7))])
+	server_write(server_fd, join_bytes([manager_head, head_name, head_mode, mode_size, mode_refresh,
+		mode_preferred, head_enabled, head_current_mode, head_position, head_transform, head_scale,
+		manager_done]), [])!
+	assert client.dispatch_pending()! == 12
+	assert state.done
+	assert state.serial == 7
+	assert state.head.id == head_id
+	assert state.name == 'DP-1'
+	assert state.scale == 1.5
+	assert state.mode.id == mode_id
+	assert state.width == 2560
+	assert state.height == 1440
+	assert state.refresh == 60000
+	assert state.preferred
+	assert state.mode_active
+
+	// Create a configuration from the serial, enable the head, set its mode,
+	// position and scale, then apply it.
+	config := manager.create_configuration(state.serial)!
+	mut config_listener := OutputMgmtConfigListener{}
+	config.set_listener(&config_listener)!
+	config_head := config.enable_head(state.head)!
+	config_head.set_mode(state.mode)!
+	config_head.set_position(100, 200)!
+	config_head.set_scale(2.0)!
+	config.apply()!
+	client.flush()!
+	sent := split_messages(server_read_available(server_fd)!.data)
+	assert sent.len == 6
+	assert get_u32_at(sent[0], 0) == manager.id
+	assert int(get_u32_at(sent[0], 4) & 0xffff) == 0 // create_configuration
+	assert get_u32_at(sent[0], 8) == config.id
+	assert get_u32_at(sent[0], 12) == 7 // serial
+	assert get_u32_at(sent[1], 0) == config.id
+	assert int(get_u32_at(sent[1], 4) & 0xffff) == 0 // enable_head
+	assert get_u32_at(sent[1], 12) == head_id
+	assert get_u32_at(sent[2], 0) == config_head.id
+	assert int(get_u32_at(sent[2], 4) & 0xffff) == 0 // set_mode
+	assert get_u32_at(sent[2], 8) == mode_id
+	assert int(get_u32_at(sent[3], 4) & 0xffff) == 2 // set_position
+	assert get_i32_at(sent[3], 8) == 100
+	assert get_i32_at(sent[3], 12) == 200
+	assert int(get_u32_at(sent[4], 4) & 0xffff) == 4 // set_scale
+	assert get_i32_at(sent[4], 8) == 512 // 2.0 in 24.8 fixed point
+	assert get_u32_at(sent[5], 0) == config.id
+	assert int(get_u32_at(sent[5], 4) & 0xffff) == 2 // apply
+
+	applied, _ := event_bytes(config.id, 0, [])
+	server_write(server_fd, applied, [])!
+	assert client.dispatch_pending()! == 1
+	assert config_listener.succeeded
+	config.destroy()!
+	assert !config.is_alive()
+}
+
+// --- wlr-foreign-toplevel-management-v1 ---------------------------------------
+
+struct ForeignToplevelState {
+mut:
+	handle     foreign_toplevel.ZwlrForeignToplevelHandleV1
+	title      string
+	app_id     string
+	states     []u8
+	done       bool
+	parent_set bool
+	parent_id  u32
+}
+
+struct ForeignToplevelManagerListener {
+mut:
+	state &ForeignToplevelState
+}
+
+fn (mut listener ForeignToplevelManagerListener) toplevel(_proxy foreign_toplevel.ZwlrForeignToplevelManagerV1, handle foreign_toplevel.ZwlrForeignToplevelHandleV1) {
+	listener.state.handle = handle
+	handle.set_listener(&ForeignToplevelHandleListener{
+		state: listener.state
+	}) or {}
+}
+
+fn (mut listener ForeignToplevelManagerListener) finished(_proxy foreign_toplevel.ZwlrForeignToplevelManagerV1) {
+}
+
+struct ForeignToplevelHandleListener {
+mut:
+	state &ForeignToplevelState
+}
+
+fn (mut listener ForeignToplevelHandleListener) title(_proxy foreign_toplevel.ZwlrForeignToplevelHandleV1, title string) {
+	listener.state.title = title
+}
+
+fn (mut listener ForeignToplevelHandleListener) app_id(_proxy foreign_toplevel.ZwlrForeignToplevelHandleV1, app_id string) {
+	listener.state.app_id = app_id
+}
+
+fn (mut listener ForeignToplevelHandleListener) output_enter(_proxy foreign_toplevel.ZwlrForeignToplevelHandleV1, _output wayland.WlOutput) {
+}
+
+fn (mut listener ForeignToplevelHandleListener) output_leave(_proxy foreign_toplevel.ZwlrForeignToplevelHandleV1, _output wayland.WlOutput) {
+}
+
+fn (mut listener ForeignToplevelHandleListener) state(_proxy foreign_toplevel.ZwlrForeignToplevelHandleV1, state []u8) {
+	listener.state.states = state
+}
+
+fn (mut listener ForeignToplevelHandleListener) done(_proxy foreign_toplevel.ZwlrForeignToplevelHandleV1) {
+	listener.state.done = true
+}
+
+fn (mut listener ForeignToplevelHandleListener) closed(_proxy foreign_toplevel.ZwlrForeignToplevelHandleV1) {
+}
+
+fn (mut listener ForeignToplevelHandleListener) parent(_proxy foreign_toplevel.ZwlrForeignToplevelHandleV1, parent ?foreign_toplevel.ZwlrForeignToplevelHandleV1) {
+	listener.state.parent_set = true
+	if value := parent {
+		listener.state.parent_id = value.id
+	}
+}
+
+fn test_wlr_foreign_toplevel_management_flow() {
+	mut client, server_fd := new_pair()!
+	defer {
+		client.close()
+		os.fd_close(server_fd)
+	}
+	manager_global, _ := event_bytes(u32(2), 0, [
+		ArgValue(u32(1)),
+		ArgValue('zwlr_foreign_toplevel_manager_v1'),
+		ArgValue(u32(3)),
+	])
+	done, _ := event_bytes(u32(3), 0, [ArgValue(u32(1))])
+	server_write(server_fd, join_bytes([manager_global, done]), [])!
+	globals := client.globals()!
+	manager := foreign_toplevel.bind_zwlr_foreign_toplevel_manager_v1(client,
+		globals.find('zwlr_foreign_toplevel_manager_v1')!)!
+	server_read_available(server_fd)!
+
+	mut state := ForeignToplevelState{}
+	manager.set_listener(&ForeignToplevelManagerListener{
+		state: &state
+	})!
+
+	handle_id := server_id_start
+	toplevel_event, _ := event_bytes(manager.id, 0, [ArgValue(ObjectRef{
+		id: handle_id
+	})])
+	title_event, _ := event_bytes(handle_id, 0, [ArgValue('Terminal')])
+	app_id_event, _ := event_bytes(handle_id, 1, [ArgValue('foot')])
+	state_event, _ := event_bytes(handle_id, 4, [ArgValue([u8(0), 0, 0, 0, 2, 0, 0, 0])])
+	done_event, _ := event_bytes(handle_id, 5, [])
+	parent_event, _ := event_bytes(handle_id, 7, [ArgValue(ObjectRef{
+		id: u32(0)
+	})])
+	server_write(server_fd, join_bytes([toplevel_event, title_event, app_id_event, state_event,
+		done_event, parent_event]), [])!
+	assert client.dispatch_pending()! == 6
+	assert state.handle.id == handle_id
+	assert state.title == 'Terminal'
+	assert state.app_id == 'foot'
+	assert state.states == [u8(0), 0, 0, 0, 2, 0, 0, 0]
+	assert state.done
+	assert state.parent_set
+	assert state.parent_id == 0 // a null parent, not an error
+
+	// The control side: activate on a seat, fullscreen on an output, ask the
+	// window to close, then destroy the handle.
+	seat_id := client.alloc_id()!
+	client.register_object(seat_id, 'wl_seat', &wayland.wl_seat_desc)!
+	seat := wayland.wl_seat_proxy(client, seat_id)
+	output_id := client.alloc_id()!
+	client.register_object(output_id, 'wl_output', &wayland.wl_output_desc)!
+	output := wayland.wl_output_proxy(client, output_id)
+	state.handle.activate(seat)!
+	state.handle.set_fullscreen(output)!
+	state.handle.close()!
+	state.handle.destroy()!
+	client.flush()!
+	sent := split_messages(server_read_available(server_fd)!.data)
+	assert sent.len == 4
+	assert get_u32_at(sent[0], 0) == handle_id
+	assert int(get_u32_at(sent[0], 4) & 0xffff) == 4 // activate
+	assert get_u32_at(sent[0], 8) == seat_id
+	assert int(get_u32_at(sent[1], 4) & 0xffff) == 8 // set_fullscreen
+	assert get_u32_at(sent[1], 8) == output_id
+	assert int(get_u32_at(sent[2], 4) & 0xffff) == 5 // close
+	assert int(get_u32_at(sent[3], 4) & 0xffff) == 7 // destroy
+	assert !state.handle.is_alive()
 }
