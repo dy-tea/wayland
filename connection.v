@@ -430,13 +430,11 @@ pub fn (mut c Connection) flush() ! {
 	for sent < c.out_buf.len {
 		pending_fds := if first { c.out_fds } else { []int{} }
 		written := send_bytes(c.fd, c.out_buf[sent..], pending_fds) or {
-			close_fds(c.out_fds)
-			c.out_fds = []int{}
+			c.keep_unsent(sent)
 			return err
 		}
 		if written <= 0 {
-			close_fds(c.out_fds)
-			c.out_fds = []int{}
+			c.keep_unsent(sent)
 			return error('could not write to the compositor socket')
 		}
 		sent += written
@@ -444,6 +442,16 @@ pub fn (mut c Connection) flush() ! {
 	}
 	c.out_buf = []u8{}
 	c.out_fds = []int{}
+}
+
+// keep_unsent drops the bytes already written from the outgoing buffer after a
+// failed flush.
+fn (mut c Connection) keep_unsent(sent int) {
+	c.out_buf = if sent == 0 { c.out_buf } else { c.out_buf[sent..].clone() }
+	if sent > 0 {
+		close_fds(c.out_fds)
+		c.out_fds = []int{}
+	}
 }
 
 // --- receiving --------------------------------------------------------------
@@ -456,7 +464,24 @@ fn (mut c Connection) fill_recv(nonblocking bool) !int {
 		c.recv_buf = c.recv_buf[c.recv_pos..].clone()
 		c.recv_pos = 0
 	}
-	chunk := receive_bytes(c.fd, recv_chunk, nonblocking)!
+	// Read only up to the end of the current message: then every descriptor
+	// returned by recvmsg belongs to that message. A dropped event (an unknown
+	// object or an opaque interface) can close its descriptors without touching
+	// the descriptors of the next message.
+	mut want := recv_chunk
+	remaining := c.recv_buf.len
+	if remaining < wire_header_size {
+		want = wire_header_size - remaining
+	} else {
+		size := int(get_u32_at(c.recv_buf, 4) >> 16)
+		if size >= wire_header_size && size % 4 == 0 {
+			needed := size - remaining
+			if needed > 0 {
+				want = if needed < recv_chunk { needed } else { recv_chunk }
+			}
+		}
+	}
+	chunk := receive_bytes(c.fd, want, nonblocking)!
 	if chunk.n == 0 {
 		if nonblocking {
 			return 0
@@ -505,12 +530,20 @@ fn (mut c Connection) parse_message() !Message {
 	body := c.recv_buf[c.recv_pos + wire_header_size..c.recv_pos + size].clone()
 	c.recv_pos += size
 	entry := c.entry(object_id) or {
+		// The object is unknown, so its arguments (and how many descriptors it
+		// carries) cannot be decoded. Drop the message and discard the
+		// descriptors that arrived for it instead of handing them to the next
+		// message.
+		c.discard_in_fds()
 		return Message{
 			object_id: object_id
 			opcode:    opcode
 		}
 	}
-	if entry.desc == unsafe { nil } {
+	if is_opaque_desc(entry.desc) {
+		// Objects registered with opaque_iface have no event description. Their
+		// events are dropped, and any descriptors that came with them are closed.
+		c.discard_in_fds()
 		return Message{
 			object_id: object_id
 			opcode:    opcode
@@ -522,6 +555,25 @@ fn (mut c Connection) parse_message() !Message {
 	}
 	fds := c.take_fds(event.fd_count())!
 	return decode_event(entry.iface, entry.desc, object_id, opcode, body, fds)!
+}
+
+// is_opaque_desc reports whether an interface description cannot decode events:
+// missing, or the empty placeholder used for objects of ungenerated protocols.
+fn is_opaque_desc(desc &IfaceDesc) bool {
+	if desc == unsafe { nil } {
+		return true
+	}
+	return desc.name == ''
+}
+
+// discard_in_fds closes and forgets every received descriptor waiting to be
+// consumed by an event that the library is going to drop.
+fn (mut c Connection) discard_in_fds() {
+	if c.in_fds.len == 0 {
+		return
+	}
+	close_fds(c.in_fds)
+	c.in_fds = []int{}
 }
 
 // next_message reads and decodes one message without dispatching it. It blocks
@@ -572,7 +624,7 @@ pub fn (mut c Connection) dispatch_message(msg &Message) ! {
 		}
 	}
 	entry := c.entry(msg.object_id) or { return }
-	if entry.desc == unsafe { nil } {
+	if is_opaque_desc(entry.desc) {
 		return
 	}
 	iface_name := entry.iface
@@ -598,9 +650,7 @@ pub fn (mut c Connection) dispatch_pending() !int {
 	mut count := 0
 	for {
 		if !c.full_message_ready() {
-			before := c.recv_buf.len
-			c.fill_recv(true)!
-			if c.recv_buf.len == before {
+			if c.fill_recv(true)! == 0 {
 				break // nothing more to read
 			}
 		}

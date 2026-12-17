@@ -1,5 +1,9 @@
 module wayland
 
+#include <fcntl.h>
+#include <signal.h>
+#include <unistd.h>
+
 import os
 import wayland.protocols.viewporter
 import wayland.protocols.wayland
@@ -23,6 +27,24 @@ fn C.socketpair(domain int, typ int, protocol int, sv &i32) int
 // the client sends, which is how the tests check that both sides really look at
 // the same memory.
 fn C.pwrite(fd int, buf voidptr, count u64, offset i64) i64
+
+fn C.fcntl(fd int, cmd int, arg int) int
+
+fn C.setsockopt(fd int, level int, optname int, optval voidptr, optlen u32) int
+
+fn C.dup2(oldfd int, newfd int) int
+
+fn C.close(fd int) int
+
+fn C.read(fd int, buf voidptr, count u64) i64
+
+fn C.write(fd int, buf voidptr, count u64) i64
+
+fn C.signal(signum int, handler voidptr) voidptr
+
+fn C.siginterrupt(signum int, flag int) int
+
+fn C.ualarm(usec u32, interval u32) u32
 
 fn new_pair() !(&Connection, int) {
 	mut pair := [2]i32{}
@@ -1430,4 +1452,206 @@ fn test_compositor_created_object_ids() {
 	// The next id the client allocates continues its own sequence, unharmed by
 	// the compositor's ids in the table.
 	assert client.alloc_id()! == 7
+}
+
+// --- dropped events, interrupted sockets and partial writes -------------------
+
+fn open_fd_count() int {
+	entries := os.ls('/proc/self/fd') or { return -1 }
+	return entries.len
+}
+
+fn test_opaque_interface_drops_events_and_fds() {
+	mut client, server_fd := new_pair()!
+	defer {
+		client.close()
+		os.fd_close(server_fd)
+	}
+	mut spare := [2]i32{}
+	assert C.socketpair(int(C.AF_UNIX), int(C.SOCK_STREAM), 0, &spare[0]) == 0
+	defer {
+		C.close(spare[0])
+		C.close(spare[1])
+	}
+	opaque_id := client.alloc_id()!
+	client.register_object(opaque_id, 'future_protocol', &wayland.opaque_iface)!
+	before := open_fd_count()
+	// The event carries an unknown payload and a file descriptor. An opaque
+	// object has no descriptor to decode it with, so the event and its fd must
+	// be dropped without an error and without leaving the fd open or queued.
+	event, fds := event_bytes(opaque_id, 0, [ArgValue(Fd{
+		fd: int(spare[0])
+	}), ArgValue(u32(7))])
+	server_write(server_fd, event, fds)!
+	assert client.dispatch_pending()! == 1
+	assert client.in_fds.len == 0
+	assert open_fd_count() == before
+}
+
+fn test_unknown_object_event_discards_its_fds() {
+	mut client, server_fd := new_pair()!
+	defer {
+		client.close()
+		os.fd_close(server_fd)
+	}
+	mut first_pair := [2]i32{}
+	mut second_pair := [2]i32{}
+	assert C.socketpair(int(C.AF_UNIX), int(C.SOCK_STREAM), 0, &first_pair[0]) == 0
+	assert C.socketpair(int(C.AF_UNIX), int(C.SOCK_STREAM), 0, &second_pair[0]) == 0
+	defer {
+		C.close(first_pair[0])
+		C.close(first_pair[1])
+		C.close(second_pair[0])
+		C.close(second_pair[1])
+	}
+	// An event addressed to an object the client never created carries a
+	// descriptor. Dropping the event must not leave that descriptor queued.
+	unknown, unknown_fds := event_bytes(u32(4242), 0, [ArgValue(Fd{
+		fd: int(first_pair[0])
+	})])
+	server_write(server_fd, unknown, unknown_fds)!
+	assert client.dispatch_pending()! == 1
+	assert client.in_fds.len == 0
+
+	// The next event with a descriptor must receive its own descriptor, not the
+	// one from the dropped event.
+	keyboard_id := client.alloc_id()!
+	client.register_object(keyboard_id, 'wl_keyboard', &wayland.wl_keyboard_desc)!
+	mut keyboard := wayland.wl_keyboard_proxy(client, keyboard_id)
+	mut listener := KeymapListener{}
+	keyboard.set_listener(&listener)!
+	event, fds := event_bytes(keyboard_id, 0, [ArgValue(u32(1)), ArgValue(Fd{
+		fd: int(second_pair[0])
+	}), ArgValue(u32(4096))])
+	server_write(server_fd, event, fds)!
+	assert client.dispatch_pending()! == 1
+	assert listener.got
+	assert listener.fd > 0
+	assert send_bytes(listener.fd, 'ping'.bytes(), [])! > 0
+	echoed := receive_bytes(second_pair[1], 16, true)!
+	assert echoed.n == 4
+	assert echoed.data.bytestr() == 'ping'
+	os.fd_close(listener.fd)
+}
+
+fn test_flush_keeps_only_unsent_bytes_after_partial_write() {
+	mut client, server_fd := new_pair()!
+	defer {
+		client.close()
+		os.fd_close(server_fd)
+	}
+	// A small send buffer and a nonblocking socket make flush write a prefix and
+	// then fail, which is the partial write that used to leave the whole buffer
+	// queued and duplicate the prefix on the next try.
+	sndbuf := i32(4096)
+	assert C.setsockopt(client.fd, int(C.SOL_SOCKET), int(C.SO_SNDBUF), voidptr(&sndbuf),
+		u32(sizeof(i32))) == 0
+	flags := C.fcntl(client.fd, int(C.F_GETFL), 0)
+	assert C.fcntl(client.fd, int(C.F_SETFL), flags | int(C.O_NONBLOCK)) == 0
+	mut payload := []u8{len: 100_000}
+	for i in 0 .. payload.len {
+		payload[i] = u8(i % 251)
+	}
+	client.out_buf = payload.clone()
+	if _ := client.flush() {
+		assert false, 'a full nonblocking socket must make flush fail'
+	}
+	assert client.out_buf.len > 0
+	assert client.out_buf.len < payload.len
+	mut received := []u8{}
+	mut rounds := 0
+	for client.out_buf.len > 0 || received.len < payload.len {
+		if client.out_buf.len > 0 {
+			// EAGAIN is expected while the socket buffer is full; each attempt
+			// must keep only the bytes that were not written yet.
+			_ := client.flush()
+		}
+		for {
+			chunk := receive_bytes(server_fd, 65536, true)!
+			if chunk.n == 0 {
+				break
+			}
+			received << chunk.data
+		}
+		// Every byte the server received must be gone from out_buf: if flush
+		// kept an already written prefix, the two counts would disagree.
+		assert received.len == payload.len - client.out_buf.len
+		rounds++
+		assert rounds < 1000
+	}
+	assert received == payload
+	assert client.out_buf.len == 0
+}
+
+const eintr_test_fd = 255
+
+fn eintr_write_delete_id(_ int) {
+	// wl_display.delete_id(42): object 1, opcode 1, size 12, argument 42.
+	msg := [u8(1), 0, 0, 0, 1, 0, 12, 0, 42, 0, 0, 0]
+	C.write(eintr_test_fd, voidptr(&msg[0]), 12)
+}
+
+fn eintr_drain_server(_ int) {
+	mut buf := [32768]u8{}
+	C.read(eintr_test_fd, voidptr(&buf[0]), u64(buf.len))
+}
+
+fn test_recv_retries_eintr() {
+	mut client, server_fd := new_pair()!
+	assert C.dup2(server_fd, eintr_test_fd) >= 0
+	C.close(server_fd)
+	defer {
+		C.ualarm(0, 0)
+		C.signal(14, voidptr(0))
+		client.close()
+		C.close(eintr_test_fd)
+	}
+	C.signal(14, voidptr(eintr_write_delete_id))
+	C.siginterrupt(14, 1)
+	// Alarm fires while recvmsg blocks; the handler writes a message, recvmsg
+	// returns EINTR, and the read must be retried instead of failing.
+	C.ualarm(20_000, 0)
+	msg := client.next_message()!
+	C.ualarm(0, 0)
+	assert msg.object_id == 1
+	assert msg.opcode == 1
+	assert msg.arg_u32(0)! == 42
+}
+
+fn test_send_retries_eintr() {
+	mut client, server_fd := new_pair()!
+	assert C.dup2(server_fd, eintr_test_fd) >= 0
+	C.close(server_fd)
+	defer {
+		C.ualarm(0, 0)
+		C.signal(14, voidptr(0))
+		client.close()
+		C.close(eintr_test_fd)
+	}
+	sndbuf := i32(4096)
+	assert C.setsockopt(client.fd, int(C.SOL_SOCKET), int(C.SO_SNDBUF), voidptr(&sndbuf),
+		u32(sizeof(i32))) == 0
+	flags := C.fcntl(client.fd, int(C.F_GETFL), 0)
+	assert C.fcntl(client.fd, int(C.F_SETFL), flags | int(C.O_NONBLOCK)) == 0
+	// Fill the send buffer until it reports EAGAIN.
+	filler := []u8{len: 1024, init: u8(0x61)}
+	for {
+		if _ := send_bytes(client.fd, filler, []) {
+			continue
+		}
+		break
+	}
+	assert C.fcntl(client.fd, int(C.F_SETFL), flags) == 0
+	marker := []u8{len: 64, init: u8(0x62)}
+	C.signal(14, voidptr(eintr_drain_server))
+	C.siginterrupt(14, 1)
+	// The blocking sendmsg fills the buffer and waits. The alarm handler drains
+	// the server side, so a retried sendmsg succeeds after the EINTR.
+	C.ualarm(20_000, 0)
+	written := send_bytes(client.fd, marker, [])!
+	C.ualarm(0, 0)
+	assert written == marker.len
+	got := receive_bytes(eintr_test_fd, marker.len, false)!
+	assert got.n == marker.len
+	assert got.data == marker
 }

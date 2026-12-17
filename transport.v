@@ -67,6 +67,14 @@ fn C.recvmsg(fd int, msg voidptr, flags int) int
 
 fn C.lseek(fd int, offset i64, whence int) i64
 
+fn C.__errno_location() &int
+
+// socket_errno returns the errno of the last failed C socket call.
+@[inline]
+fn socket_errno() int {
+	return unsafe { *C.__errno_location() }
+}
+
 const unix_path_max = 108
 
 // max_fds_per_recv bounds how many descriptors a single socket message may
@@ -107,7 +115,18 @@ fn connect_socket(path string) !int {
 	if fd < 0 {
 		return error('could not create a unix socket')
 	}
-	if C.connect(fd, voidptr(&addr), u32(sizeof(SockAddrUn))) != 0 {
+	mut connected := false
+	for {
+		if C.connect(fd, voidptr(&addr), u32(sizeof(SockAddrUn))) == 0 {
+			connected = true
+			break
+		}
+		if socket_errno() == int(C.EINTR) {
+			continue
+		}
+		break
+	}
+	if !connected {
 		os.fd_close(fd)
 		return error('could not connect to wayland socket ${path}')
 	}
@@ -143,7 +162,16 @@ fn send_bytes(fd int, data []u8, fds []int) !int {
 		hdr.control = control.data
 		hdr.controllen = u64(control.len)
 	}
-	return C.sendmsg(fd, voidptr(&hdr), 0)
+	for {
+		written := C.sendmsg(fd, voidptr(&hdr), 0)
+		if written >= 0 {
+			return written
+		}
+		if socket_errno() == int(C.EINTR) {
+			continue
+		}
+		return error('failed to write to the wayland socket')
+	}
 }
 
 // Received holds the result of a single socket read.
@@ -172,8 +200,15 @@ fn receive_bytes(fd int, max int, nonblocking bool) !Received {
 		controllen: u64(control.len)
 	}
 	flags := if nonblocking { int(C.MSG_DONTWAIT) } else { 0 }
-	n := C.recvmsg(fd, voidptr(&hdr), flags)
-	if n < 0 {
+	mut n := 0
+	for {
+		n = C.recvmsg(fd, voidptr(&hdr), flags)
+		if n >= 0 {
+			break
+		}
+		if socket_errno() == int(C.EINTR) {
+			continue
+		}
 		if nonblocking {
 			return Received{} // nothing to read right now
 		}
